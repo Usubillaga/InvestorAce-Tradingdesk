@@ -12,6 +12,8 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent
 TRADINGVIEW_EXCHANGES = {"Nasdaq": "NASDAQ", "NYSE": "NYSE"}
+# EURO STOXX 50 price index (SX5E, ISIN EU0009658145): https://stoxx.com/index/sx5e/factsheet/
+INDEX_CURRENCY = {'^STOXX50E': 'EUR'}
 WATCHLIST = (
     dict(symbol='PDD', ticker='PDD', name='PDD Holdings (Pinduoduo / Temu)',
          tradingViewSymbol='NASDAQ:PDD'),
@@ -35,9 +37,14 @@ def fetch_quote(symbol):
             bars = result['indicators']['quote'][0]
             path = [[t, c] for t, c in zip(result.get('timestamp', []), bars.get('close', []))
                     if positive(c) and period['start'] <= t <= m['regularMarketTime']]
-            return dict(name=m.get('longName') or m.get('shortName'), price=price, at=m['regularMarketTime'], start=period['start'], end=period['end'],
+            observation = dict(name=m.get('longName') or m.get('shortName'), price=price, at=m['regularMarketTime'], start=period['start'], end=period['end'],
                         currency=m.get('currency'), previous=m.get('chartPreviousClose'),
                         high=m.get('regularMarketDayHigh'), low=m.get('regularMarketDayLow'), path=path)
+            index_symbol = symbol.upper()
+            if index_symbol in INDEX_CURRENCY and not str(observation['currency'] or '').strip():
+                observation['currency'] = INDEX_CURRENCY[index_symbol]
+                observation['currencySource'] = 'index_specification'
+            return observation
         except (OSError, ValueError, TypeError, KeyError, IndexError):
             continue
     return None
