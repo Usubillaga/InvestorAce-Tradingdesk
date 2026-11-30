@@ -1,8 +1,13 @@
 name: Codex panic and euphoria paper journal
 on:
   workflow_dispatch:
+    inputs:
+      observe_only:
+        description: Read the intraday signal without updating paper accounts
+        type: boolean
+        default: false
   pull_request:
-    paths: ['heat_leaders.py', 'test_heat_leaders.py', 'heat_overlap.py', 'test_heat_overlap.py', 'research/panic_euphoria/**', 'dist/heat-*', '.github/workflows/heat-leaders.yml']
+    paths: ['ops/*.py', 'heat_leaders.py', 'test_heat_leaders.py', 'heat_overlap.py', 'test_heat_overlap.py', 'research/panic_euphoria/**', 'dist/heat-*', '.github/workflows/heat-leaders.yml']
   push:
     branches: [main]
     paths: ['heat_leaders.py', 'test_heat_leaders.py', 'heat_overlap.py', 'test_heat_overlap.py', '.github/workflows/heat-leaders.yml']
@@ -13,7 +18,24 @@ on:
 permissions:
   contents: read
 jobs:
+  observation:
+    if: github.event_name == 'workflow_dispatch' && inputs.observe_only
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install 'exchange-calendars==4.11.3' 'pandas==2.3.3' 'pyarrow>=17,<24'
+      - name: Check the current intraday observation
+        run: python ops/observe_heat.py
   verify:
+    if: github.event_name != 'workflow_dispatch' || !inputs.observe_only
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -21,10 +43,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install 'exchange-calendars==4.11.3' 'pandas==2.3.3' 'pyarrow>=17,<24'
+      - run: python -m unittest discover -s ops -p 'test_*.py'
       - run: python -m unittest test_heat_leaders test_heat_overlap && python research/panic_euphoria/replay.py && git diff --exit-code -- dist/heat-study.json
   record:
     needs: verify
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !inputs.observe_only
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
