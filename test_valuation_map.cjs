@@ -8,7 +8,8 @@ const snap = {as_of: '2026-12-01', median_pe: 20, median_growth: 0.1, rows: {
   'WKL.AS': {pe: 25, growth: 0.05, band: null, quadrant: 'pricey_slow'},
   'BRK-B': {pe: 22, growth: 0.04, quadrant: 'pricey_slow'},
   TSLA: {pe: 191, growth: 0.15, band: 'SELL', quadrant: 'pricey_growing'},
-  LOSS: {pe: null, growth: 0.3}}};
+  LOSS: {pe: null, growth: 0.3, loss: true}, NOEST: {pe: 12, growth: null},
+  FUND: {pe: 30, growth: 0.12, pe_basis: 'top holdings of QQQ', growth_period: 'top holdings of QQQ', quadrant: 'pricey_growing'}}};
 
 test('holdings come from both round-2 accounts and the leader legs, never the ETF legs', () => {
   const held = vm.deskHoldings({accounts: {score: {positions: [{symbol: 'ADBE'}]}, rules: {positions: [{symbol: 'ADBE'}, {symbol: 'WKL.AS'}]}}},
@@ -26,10 +27,11 @@ test('held stocks are drawn larger, off-scale values stay readable, unplaced sto
   const svg = vm.svg(snap, keys);
   assert.match(svg, /r="6.5"[^>]*stroke="#fff"/);
   assert.match(svg, /TSLA \(191x\)/);
-  assert.doesNotMatch(svg, />LOSS</);
+  assert.match(svg, />LOSS \+30%</);                                       // the skull column
+  assert.match(svg, /fill="none"/);                                         // fallback values are hollow
   const table = vm.heldTable(snap, held);
   assert.match(table, /not in InvestorAce/);
-  assert.match(table, /not placed \(loss or no estimate\)/);
+  assert.match(table, /Loss-making \u2620/);
   assert.match(table, /Cheap for a reason\?/);
 });
 
