@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Trading Desk · Valuation map</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+    body{margin:0;background:#0b0e14;color:#e6e9f0;font:15px/1.5 Inter,system-ui,sans-serif}
+    main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+    a{color:#c1d98b}
+    h1{font-size:28px;margin:8px 0 4px}
+    .muted{color:#8a93a6;font-size:13px}
+    .vm-svg{width:100%;height:auto;background:#10141c;border-radius:10px;font-family:inherit}
+    .vm-tick{fill:#8a93a6;font-size:11px}
+    .vm-q{fill:#c9d1e3;font-size:14px;font-weight:700}
+    .vm-lbl{fill:#c9d1e3;font-size:10px}
+    .vm-lbl-held{fill:#fff;font-size:12px;font-weight:700}
+    .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+    .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+    .vm-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+    .vm-table th,.vm-table td{text-align:left;padding:6px 8px;border-bottom:1px solid #232a38}
+    .wrap{overflow-x:auto}
+  </style>
+</head>
+<body>
+<main id="vm">
+  <p><a href="index.html">← Trading Desk</a></p>
+  <h1>Valuation map · desk holdings</h1>
+  <p class="muted">Forward P/E against expected revenue growth for every InvestorAce listing (Yahoo consensus, InvestorAce
+    run of <span data-vm="asof">…</span>). Lines at the medians of the placed listings. Stocks held in the desk's paper
+    accounts are drawn larger with a white ring.</p>
+  <div data-vm="chart"><p class="muted">Loading…</p></div>
+  <p class="legend">
+    <span><span class="dot" style="background:#1fbf75"></span>Buy</span>
+    <span><span class="dot" style="background:#8fd16a"></span>Hold positive</span>
+    <span><span class="dot" style="background:#f0a23b"></span>Hold negative</span>
+    <span><span class="dot" style="background:#e5484d"></span>Sell</span>
+    <span><span class="dot" style="background:#8a93a6"></span>No model score</span>
+    <span>Colour = InvestorAce model band</span>
+  </p>
+  <h2>What the desk holds</h2>
+  <div class="wrap" data-vm="held"></div>
+  <p class="muted">Read with care: an earnings multiple against revenue growth. Thin or rising margins look more expensive
+    than the cash flow says, falling margins cheaper. Consensus estimates are forecasts. Not a buy or sell signal.</p>
+</main>
+<script src="valuation-map.js"></script>
+<script>
+  ValuationMap.mount(document.getElementById('vm')).catch(err => {
+    document.querySelector('[data-vm="chart"]').innerHTML =
+      '<p class="muted">The InvestorAce valuation map is not available yet (' + String(err.message).replace(/[<>&]/g, '') + ').</p>';
+  });
+</script>
+</body>
+</html>
