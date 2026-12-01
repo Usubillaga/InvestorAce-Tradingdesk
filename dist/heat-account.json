@@ -4,45 +4,45 @@
   "initial": 10000,
   "cash": 0.0,
   "benchmark_cash": 0.0,
-  "as_of": "2026-11-27",
+  "as_of": "2026-11-30",
   "monitor": {
-    "day": "2026-11-27",
+    "day": "2026-11-30",
     "intraday": false,
-    "heat": 37.0,
-    "as_of": "2026-11-27T21:15:47.449667+00:00",
+    "heat": 41.3,
+    "as_of": "2026-11-30T23:44:23.118714+00:00",
     "components": {
       "sp500_ma200": {
-        "date": "2026-11-27",
-        "score": 46.1,
-        "value": -0.77
+        "date": "2026-11-30",
+        "score": 49.2,
+        "value": -0.16
       },
       "sp500_ma50": {
-        "date": "2026-11-27",
-        "score": 10.7,
-        "value": -3.93
+        "date": "2026-11-30",
+        "score": 17.7,
+        "value": -3.23
       },
       "universe_above_ma200": {
-        "count": 132,
-        "score": 37.1,
-        "value": 37.1
+        "count": 154,
+        "score": 38.3,
+        "value": 38.3
       },
       "vix": {
-        "date": "2026-11-27",
-        "score": 54.0,
-        "value": 23.81
+        "date": "2026-11-30",
+        "score": 60.1,
+        "value": 21.96
       }
     },
-    "url": "https://github.com/Usubillaga/InvestorAce/blob/main/history/_builds/20261127T211605941129-9d5bdf809f4344a6a58c9a2088064e49/observation.json"
+    "url": "https://github.com/Usubillaga/InvestorAce/blob/main/history/_builds/20261130T234438275208-a756e50f82124f2faeaebc54e63d5ba2/observation.json"
   },
   "leaders": [
     {
       "fund": "SPY",
       "symbol": "AAPL",
       "name": "APPLE INC",
-      "weight_pct": 8.309157,
-      "as_of": "2026-11-24",
+      "weight_pct": 8.365674,
+      "as_of": "2026-11-25",
       "source": "spdr_cdn",
-      "url": "https://github.com/kovagent/indexkit/blob/a70d95f5c06b02b3fb5b0daf5588a430f8d64c69/data/sp500/sp500-2026-11.parquet"
+      "url": "https://github.com/kovagent/indexkit/blob/ec5b17d39aa13b95f5f5b5a866d0a6ab5edad106/data/sp500/sp500-2026-11.parquet"
     },
     {
       "fund": "QQQ",
@@ -51,16 +51,16 @@
       "weight_pct": 9.18488,
       "as_of": "2026-11-26",
       "source": "invesco_cdn",
-      "url": "https://github.com/kovagent/indexkit/blob/a70d95f5c06b02b3fb5b0daf5588a430f8d64c69/data/ndx/ndx-2026-11.parquet"
+      "url": "https://github.com/kovagent/indexkit/blob/ec5b17d39aa13b95f5f5b5a866d0a6ab5edad106/data/ndx/ndx-2026-11.parquet"
     },
     {
       "fund": "DIA",
       "symbol": "GS",
       "name": "GOLDMAN SACHS GROUP INC",
-      "weight_pct": 9.570647,
-      "as_of": "2026-11-24",
+      "weight_pct": 9.480357,
+      "as_of": "2026-11-25",
       "source": "spdr_cdn",
-      "url": "https://github.com/kovagent/indexkit/blob/a70d95f5c06b02b3fb5b0daf5588a430f8d64c69/data/dji/dji-2026-11.parquet"
+      "url": "https://github.com/kovagent/indexkit/blob/ec5b17d39aa13b95f5f5b5a866d0a6ab5edad106/data/dji/dji-2026-11.parquet"
     }
   ],
   "pending": null,
@@ -109,7 +109,7 @@
         "symbol": "AAPL",
         "entry_price": 349.0799865722656,
         "entry_units": 9.53937051133111,
-        "value": 3420.2459846458314
+        "value": 3376.9371610112125
       },
       {
         "side": "etf",
@@ -117,7 +117,7 @@
         "symbol": "SPY",
         "entry_price": 722.2899780273438,
         "entry_units": 4.610341319005905,
-        "value": 3357.8038232255294
+        "value": 3379.0112807357955
       },
       {
         "side": "leader",
@@ -125,7 +125,7 @@
         "symbol": "AAPL",
         "entry_price": 349.0799865722656,
         "entry_units": 9.53937051133111,
-        "value": 3420.2459846458314
+        "value": 3376.9371610112125
       },
       {
         "side": "etf",
@@ -133,7 +133,7 @@
         "symbol": "QQQ",
         "entry_price": 651.030029296875,
         "entry_units": 5.114976545090859,
-        "value": 3329.798531137756
+        "value": 3366.4219380289064
       },
       {
         "side": "leader",
@@ -141,7 +141,7 @@
         "symbol": "GS",
         "entry_price": 823.6199951171875,
         "entry_units": 4.043130751736456,
-        "value": 3286.539674422164
+        "value": 3357.941501690775
       },
       {
         "side": "etf",
@@ -149,14 +149,14 @@
         "symbol": "DIA",
         "entry_price": 495.79998779296875,
         "entry_units": 6.716424792236664,
-        "value": 3409.257265533135
+        "value": 3408.1153831320867
       }
     ]
   },
   "history": [],
   "skipped": [],
-  "equity": 10127.031643713826,
-  "benchmark": 10096.85961989642,
+  "equity": 10111.815823713201,
+  "benchmark": 10153.54860189679,
   "warnings": [],
   "intraday_monitor": {
     "day": "2026-11-30",
