@@ -50,6 +50,7 @@
     const order = Object.keys(rows).sort((a, b) => held.has(a) - held.has(b));
     for (const sym of order) {
       const r = rows[sym], hi = held.has(sym), col = BANDS[r.band] || '#8a93a6';
+      const edge = x(r.pe) > W - R - 90;   // labels near the right edge go to the left of the dot
       const out = r.pe > X_MAX || r.pe < X_MIN || r.growth > Y_MAX || r.growth < Y_MIN;
       const tag = sym.split('.')[0] + (r.pe > X_MAX ? ` (${Math.round(r.pe)}x)` : '') +
         (r.growth > Y_MAX || r.growth < Y_MIN ? ` (${r.growth > 0 ? '+' : ''}${Math.round(r.growth * 100)}%)` : '');
@@ -57,7 +58,8 @@
         (hi ? ' · held: ' + held.get(sym).join(', ') : '');
       p.push(`<g class="${hi ? 'vm-held' : ''}"><title>${esc(tip)}</title><circle cx="${x(r.pe)}" cy="${y(r.growth)}" r="${hi ? 6.5 : 4}" fill="${col}"` +
         ` stroke="${hi ? '#fff' : '#10141c'}" stroke-width="${hi ? 2 : 1}"${out ? ' stroke-dasharray="2 2"' : ''}/>` +
-        `<text x="${x(r.pe) + 6}" y="${y(r.growth) - 5}" class="${hi ? 'vm-lbl-held' : 'vm-lbl'}">${esc(tag)}</text></g>`);
+        `<text x="${edge ? x(r.pe) - 6 : x(r.pe) + 6}" y="${y(r.growth) - 5}" text-anchor="${edge ? 'end' : 'start'}"` +
+        ` class="${hi ? 'vm-lbl-held' : 'vm-lbl'}">${esc(tag)}</text></g>`);
     }
     p.push('</svg>');
     return p.join('');
