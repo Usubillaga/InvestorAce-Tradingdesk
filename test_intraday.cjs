@@ -58,3 +58,85 @@ assert.deepEqual(columns(tableFor({L:{...long,marked_notional:null}})).rows[0].s
 assert.deepEqual(columns(tableFor({S:{...short,net_return_pct:undefined}})).rows[0].slice(2,4),['—','+5.00%']);
 assert.deepEqual(columns(tableFor({},500,'es')).headers.slice(2,4),['Neto %','Bruto %']);
 assert.deepEqual(columns(tableFor({},500,'de')).headers.slice(2,4),['Netto %','Brutto %']);
+
+// Exercise the live Round 2 fetch through the same mounted renderer as the dashboard.
+{
+  const test = require('node:test');
+  const bundle = JSON.parse(fs.readFileSync('dist/paper-round2.json', 'utf8'));
+
+  async function render(next) {
+    const panel = { innerHTML: '', prepend() {}, querySelectorAll: () => [], removeAttribute() {} };
+    const nav = () => ({ append() {}, setAttribute() {} });
+    const doc = { querySelector: () => panel, createElement: nav };
+    const context = vm.createContext({
+      document: doc,
+      location: { search: '', href: 'https://example.test/' },
+      navigator: { language: 'en' },
+      URL, URLSearchParams, AbortSignal,
+      fetch: async url => {
+        if (url.startsWith('http') && next instanceof Error) throw next;
+        return { ok: true, json: async () => url.startsWith('http') ? next : bundle };
+      },
+    });
+    for (const file of ['dist/round2-panel.js', 'dist/desk-round2.js'])
+      vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
+    vm.runInContext('DeskRoundTwo.mount(document)', context);
+    await new Promise(resolve => setImmediate(resolve));
+    return panel.innerHTML;
+  }
+  const eur=n=>new Intl.NumberFormat('en',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n)+' €';
+  function nextReport() {
+    const d = structuredClone(bundle);
+    d.built = new Date(Date.parse(d.built) + 3600000).toISOString();
+    return d;
+  }
+  function staleReport() {
+    const d = nextReport();
+    d.mark = d.accounts.rules.days.at(-2).day;
+    for (const book of Object.values(d.accounts)) {
+      const last = book.days.pop();
+      book.days.at(-1).nav = last.nav;
+    }
+    return d;
+  }
+
+  test('rejects offsetting cash and NAV errors from the live URL', async () => {
+    const d = nextReport();
+    d.accounts.rules.cash += 100;
+    d.accounts.rules.days.at(-1).nav += 100;
+    const html = await render(d);
+    assert.ok(html.includes(eur(bundle.accounts.rules.cash)));
+    assert.ok(!html.includes(eur(d.accounts.rules.cash)));
+    assert.match(html, /Last verified snapshot/);
+  });
+  test('rejects an older valuation even if the build timestamp is newer', async () => {
+    const html = await render(staleReport());
+    assert.ok(html.includes('Valuation date <b>' + bundle.mark + '</b>'));
+    assert.match(html, /Last verified snapshot/);
+  });
+  test('reconciled live report is rendered without the fallback notice', async () => {
+    const d = nextReport();
+    d.expected_mark = '2099-01-02';
+    const html = await render(d);
+    assert.ok(html.includes('Valuation date <b>' + bundle.mark + '</b>'));
+    assert.ok(html.includes(d.expected_mark));
+    assert.doesNotMatch(html, /Last verified snapshot/);
+  });
+  test('rejects unequal opening capital even when each account reconciles', async () => {
+    const d = nextReport();
+    const book = d.accounts.rules;
+    book.capital += 100;
+    book.cash += 100;
+    book.days.at(-1).nav += 100;
+    const html = await render(d);
+    assert.match(html, /Last verified snapshot/);
+    assert.ok(!html.includes(eur(book.capital)));
+  });
+  test('unavailable or wrong-round live response retains the verified snapshot', async () => {
+    for (const candidate of [new Error('unavailable'), {...nextReport(), round:'another-round'}]) {
+      const html = await render(candidate);
+      assert.ok(html.includes('Valuation date <b>' + bundle.mark + '</b>'));
+      assert.match(html, /Last verified snapshot/);
+    }
+  });
+}
