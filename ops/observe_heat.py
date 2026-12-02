@@ -10,7 +10,7 @@ from pathlib import Path
 def observation(now, calendar, timezone_ny, monitor):
     day = now.astimezone(timezone_ny).date().isoformat()
     if not calendar.is_session(day) or not calendar.session_open(day) <= now < calendar.session_close(day):
-        return "Outside the regular US session."
+        return None
     # Two ten-minute scan intervals allow for the upstream publication delay.
     sample = monitor(day, intraday_at=now, since=now - timedelta(minutes=20))
     if sample is None:
@@ -24,6 +24,11 @@ if __name__ == "__main__":
 
     try:
         message = observation(datetime.now(timezone.utc), CAL, NY, monitor)
+        if message is not None and "GITHUB_OUTPUT" in os.environ:
+            with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                print("observed=true", file=output)
+        if message is None:
+            message = "Outside the regular US session."
         status = 0
     except (ValueError, OSError, KeyError) as exc:
         message = f"Intraday observation unavailable: {exc}"
