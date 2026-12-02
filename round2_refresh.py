@@ -3,7 +3,7 @@
 The desk bundles the round-two journal as its offline copy and journal_audit.py checks that copy. It was written
 once on 25 Nov 2026 and never refreshed, so the audit found the valuation stuck at 24 Nov (27 Nov 2026). This
 step takes the report InvestorAce publishes every build, and keeps the bundled file when the new one is missing,
-older, from another round or does not reconcile to the cent.
+older, from another round, or does not reconcile its opening balances and closing valuation.
 """
 import json
 import math
@@ -27,17 +27,37 @@ def problems(new, old):
     if (new.get('built') or '') < (old.get('built') or ''):
         out.append('older build')
     rates = {'EUR': 1, 'USD': new.get('fx')}
+    def valid(n):
+        return type(n) in (float, int) and math.isfinite(n)
+
+    capitals = []
     for name, book in new.get('accounts', {}).items():
         try:
-            closes = sum(p['shares'] * p['close'] * rates[p['currency']] for p in book['positions'])
-            nav = book['days'][-1]['nav']
-        except (KeyError, IndexError, TypeError):
+            def value(field):
+                return sum(p['shares'] * p[field] * rates[p['currency']] for p in book['positions'])
+
+            opening, closes = value('entry'), value('close')
+            capital, invested, cash = book['capital'], book['invested'], book['cash']
+            last = book['days'][-1]
+            nav, day = last['nav'], last['day']
+            if not all(map(valid, (opening, closes, capital, invested, cash, nav))) or capital <= 0:
+                out.append(f'{name}: invalid accounting values')
+                continue
+        except (KeyError, IndexError, TypeError, OverflowError):
             out.append(f'{name}: incomplete account')
             continue
-        if not math.isclose(nav, book['cash'] + closes, abs_tol=0.02, rel_tol=0):
-            out.append(f'{name}: NAV {nav:.2f} != cash + positions {book["cash"] + closes:.2f}')
-        if book['days'][-1]['day'] != new.get('mark'):
-            out.append(f'{name}: last valuation {book["days"][-1]["day"]} != mark {new.get("mark")}')
+        capitals.append(capital)
+        for label, amount, expected in (
+            ('opening invested', invested, opening),
+            ('opening cash', cash, capital - opening),
+            ('closing NAV', nav, cash + closes),
+        ):
+            if not math.isclose(amount, expected, abs_tol=0.02, rel_tol=0):
+                out.append(f'{name}: {label} {amount:.2f} != expected {expected:.2f}')
+        if day != new.get('mark'):
+            out.append(f'{name}: last valuation {day} != mark {new.get("mark")}')
+    if capitals and not math.isclose(min(capitals), max(capitals), abs_tol=0.02, rel_tol=0):
+        out.append('different opening capital')
     return out
 
 

@@ -50,5 +50,40 @@ class Refresh(unittest.TestCase):
         self.assertIn('older mark', '; '.join(r.problems(dict(BUNDLED, mark='2026-11-20'), BUNDLED)))
 
 
+class AccountingGate(unittest.TestCase):
+    def assert_rejected(self, change, reason):
+        from unittest.mock import Mock, patch
+        new = later()
+        change(new['accounts']['rules'])
+        with patch.object(r, 'TARGET', Mock()) as target:
+            target.read_text.return_value = json.dumps(BUNDLED)
+            self.assertIn(reason, '; '.join(r.problems(new, BUNDLED)))
+            self.assertFalse(r.main(fetch=lambda: json.dumps(new).encode()))
+            target.write_text.assert_not_called()
+
+    def test_rejects_offsetting_cash_and_nav_error(self):
+        def corrupt(book):
+            book['cash'] += 100
+            book['days'][-1]['nav'] += 100
+        self.assert_rejected(corrupt, 'opening cash')
+
+    def test_rejects_unequal_opening_capital_even_when_balanced(self):
+        def corrupt(book):
+            book['capital'] += 100
+            book['cash'] += 100
+            book['days'][-1]['nav'] += 100
+        self.assert_rejected(corrupt, 'different opening capital')
+
+    def test_rejects_incorrect_reported_investment(self):
+        def corrupt(book):
+            book['invested'] += 100
+        self.assert_rejected(corrupt, 'opening invested')
+
+    def test_rejects_nonfinite_capital(self):
+        def corrupt(book):
+            book['capital'] = float('inf')
+        self.assert_rejected(corrupt, 'invalid accounting values')
+
+
 if __name__ == '__main__':
     unittest.main()
