@@ -61,6 +61,10 @@ const RoundTwo = (() => {
     const number=(x,suffix='')=>valid(x)?fmt.format(x)+suffix:w.open;
     const eur=x=>number(x,' €'), pct=x=>number(x,' %'), pp=x=>number(x,' pp');
     const [a,b]=[d.accounts.rules,d.accounts.score];
+    const daily=x=>[...x.days,...(x.pending_days||[])];
+    const scoreDays=daily(b);
+    const pending=d.expected_mark && d.expected_mark!==d.mark
+      ? '<p role="status">'+w.open+' · '+safe(d.expected_mark)+'</p>' : '';
     const nav=x=>x.days.at(-1)?.nav;
     const ret=x=>ratio(nav(x),x.capital), net=x=>ratio(x.net_nav,x.capital);
     const bm=ratio(d.benchmark[d.mark],d.benchmark[d.entry]);
@@ -84,7 +88,7 @@ const RoundTwo = (() => {
         '<span>'+w.cash+' '+pct(100*x.cash/x.capital)+'</span></div>';
     }).join('');
     return '<div class="r2" lang="'+safe(lang)+'"><h2>'+w.title+'</h2><p>'+w.subtitle+'</p><p>'+w.start+' <b>'+safe(d.entry)+'</b> · '+w.end+' <b>'+safe(d.end)+'</b> · '+w.mark+' <b>'+safe(d.mark||w.open)+'</b></p>'+
-      (cached?'<p role="status">'+w.cache+'</p>':'')+
+      pending+(cached?'<p role="status">'+w.cache+'</p>':'')+
       '<div class="r2-allocation-grid">'+allocation+'</div>'+section(w.values,accounts([[w.capital,x=>eur(x.capital)],[w.invested,x=>eur(x.invested)],[w.cash,x=>eur(x.cash)],[w.cashPct,x=>pct(valid(x.cash)?100*x.cash/x.capital:null)],
         [w.nav,x=>eur(nav(x))],[w.pnl,x=>eur(diff(nav(x),x.capital))],[w.ret,x=>pct(ret(x))],[w.stocks,x=>pct(ratio(diff(nav(x),x.cash),x.invested))],
         [w.index,()=>pct(bm)],[w.excess,x=>pp(diff(ret(x),bm))],[w.risk,x=>pct(x.drawdown)],[w.dates,dates]]))+
@@ -94,8 +98,8 @@ const RoundTwo = (() => {
         [w.income,x=>eur(x.settlement?.dividends_eur)+' / '+eur(x.settlement?.interest_eur)],[w.net,x=>eur(x.net_nav)],[w.netRet,x=>pct(net(x))]]))+
       '<p>'+w.netGap+' · '+pp(diff(net(a),net(b)))+'</p>'+
       '<details><summary>'+w.holdings+'</summary>'+table([w.ticker,w.px,w.close,w.unit+' · '+w.rules,w.unit+' · '+w.score],holdings)+'</details>'+
-      '<details><summary>'+w.series+'</summary>'+table([w.day,w.rules,w.score,w.missing],a.days.map((row,i)=>[row.day,eur(row.nav),eur(b.days[i]?.nav),
-        [...new Set(row.missing.concat(b.days[i]?.missing||[]))].join(', ')||'—']))+'<p>'+w.holiday+'</p></details>'+
+      '<details><summary>'+w.series+'</summary>'+table([w.day,w.rules,w.score,w.missing],daily(a).map((row,i)=>[row.day,eur(row.nav),eur(scoreDays[i]?.nav),
+        [...new Set(row.missing.concat(scoreDays[i]?.missing||[]))].join(', ')||'—']))+'<p>'+w.holiday+'</p></details>'+
       '<p>'+w.sources+' · <a href="'+root+'tree/4899370769e97b673930f8d65c5b9361a550804f/paper_trades">'+w.inputs+'</a> · <a href="'+root+'tree/main/history/runs">'+w.archive+'</a> · <a href="'+root+'blob/main/paper_trades/round2-settlement.json">'+w.proof+'</a></p></div>';
   }
   async function get(url) {
