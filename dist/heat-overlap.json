@@ -33,12 +33,12 @@
   "selection": {
     "sources": {
       "SPY": {
-        "date": "2026-11-27",
-        "url": "https://github.com/kovagent/indexkit/blob/e024ae263f5d3b785ed65308a510dd2e84d7fe2f/data/sp500/sp500-2026-12.parquet"
+        "date": "2026-11-30",
+        "url": "https://github.com/kovagent/indexkit/blob/810784225db45a179ff1303be800676fec262d21/data/sp500/sp500-2026-12.parquet"
       },
       "QQQ": {
-        "date": "2026-11-26",
-        "url": "https://github.com/kovagent/indexkit/blob/e024ae263f5d3b785ed65308a510dd2e84d7fe2f/data/ndx/ndx-2026-11.parquet"
+        "date": "2026-11-30",
+        "url": "https://github.com/kovagent/indexkit/blob/810784225db45a179ff1303be800676fec262d21/data/ndx/ndx-2026-12.parquet"
       }
     },
     "candidates": [
@@ -49,22 +49,10 @@
           "AAPL"
         ],
         "weights": {
-          "SPY": 0.08302797,
-          "QQQ": 0.0918488
+          "SPY": 0.08144785,
+          "QQQ": 0.08805913
         },
-        "score": 0.08743838500000001
-      },
-      {
-        "symbol": "MSFT",
-        "name": "MICROSOFT CORP",
-        "classes": [
-          "MSFT"
-        ],
-        "weights": {
-          "SPY": 0.05806938,
-          "QQQ": 0.06451754
-        },
-        "score": 0.061293459999999994
+        "score": 0.08475349
       },
       {
         "symbol": "NVDA",
@@ -73,10 +61,22 @@
           "NVDA"
         ],
         "weights": {
-          "SPY": 0.05778675,
-          "QQQ": 0.0636844
+          "SPY": 0.05819994999999999,
+          "QQQ": 0.06266437
         },
-        "score": 0.060735575
+        "score": 0.06043216
+      },
+      {
+        "symbol": "MSFT",
+        "name": "MICROSOFT CORP",
+        "classes": [
+          "MSFT"
+        ],
+        "weights": {
+          "SPY": 0.05703342,
+          "QQQ": 0.06178571
+        },
+        "score": 0.059409565
       },
       {
         "symbol": "GOOGL",
@@ -86,10 +86,10 @@
           "GOOGL"
         ],
         "weights": {
-          "SPY": 0.0461526,
-          "QQQ": 0.05487242
+          "SPY": 0.04917312,
+          "QQQ": 0.05700912
         },
-        "score": 0.05051251
+        "score": 0.053091120000000006
       },
       {
         "symbol": "AMZN",
@@ -98,22 +98,10 @@
           "AMZN"
         ],
         "weights": {
-          "SPY": 0.03957764,
-          "QQQ": 0.046664199999999996
+          "SPY": 0.04003725,
+          "QQQ": 0.04756944
         },
-        "score": 0.04312091999999999
-      },
-      {
-        "symbol": "META",
-        "name": "META PLATFORMS INC CLASS A",
-        "classes": [
-          "META"
-        ],
-        "weights": {
-          "SPY": 0.022008510000000002,
-          "QQQ": 0.032098589999999996
-        },
-        "score": 0.02705355
+        "score": 0.043803345
       },
       {
         "symbol": "TSLA",
@@ -122,13 +110,25 @@
           "TSLA"
         ],
         "weights": {
-          "SPY": 0.017888150000000002,
-          "QQQ": 0.03534518
+          "SPY": 0.01838284,
+          "QQQ": 0.03704576
         },
-        "score": 0.026616664999999998
+        "score": 0.027714299999999997
+      },
+      {
+        "symbol": "META",
+        "name": "META PLATFORMS INC CLASS A",
+        "classes": [
+          "META"
+        ],
+        "weights": {
+          "SPY": 0.02202336,
+          "QQQ": 0.032106710000000004
+        },
+        "score": 0.027065035
       }
     ],
-    "checked": "2026-12-01T18:07:57.329215+00:00"
+    "checked": "2026-12-02T16:10:34.825168+00:00"
   },
   "monitor": {
     "day": "2026-11-30",
@@ -159,7 +159,9 @@
     },
     "url": "https://github.com/Usubillaga/InvestorAce/blob/main/history/_builds/20261130T160956661711-76b373b722a14c7e872e24130b097872/observation.json"
   },
-  "warnings": [],
+  "warnings": [
+    "NO_NEW_READING"
+  ],
   "missed_checks": [],
-  "preview_day": "2026-12-01"
+  "preview_day": "2026-12-02"
 }
