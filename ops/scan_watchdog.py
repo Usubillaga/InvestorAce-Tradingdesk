@@ -1,81 +1,184 @@
-"""Run on one independent UTC timer. Recover missing intraday scan starts."""
+"""Recover current intraday slots from one independent Linux timer."""
+import fcntl
 import json
 import os
-from zoneinfo import ZoneInfo
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
+from functools import cache
 from pathlib import Path
 
+import exchange_calendars as xcals
+
 REPO = "Usubillaga/InvestorAce-Tradingdesk"
+API = f"repos/{REPO}/actions"
+MARKET = "market.yml"
+HEAT = "heat-leaders.yml"
+GRACE = timedelta(minutes=3)
+BACKOFF = timedelta(minutes=2)
+MAX_REQUESTS = 2
+
+
+@cache
+def calendar(name):
+    return xcals.get_calendar(name)
 
 
 def due_slot(workflow, now):
-    # Allow three minutes for a native start before dispatching a fallback.
-    cutoff = now - timedelta(minutes=3)
-    if cutoff.weekday() >= 5 or cutoff.date() != now.date():
+    now = now.astimezone(timezone.utc)
+    width = 30 if workflow == MARKET else 10
+    offset = 7 if workflow == MARKET else 0
+    shifted = now - timedelta(minutes=offset)
+    slot = shifted.replace(minute=shifted.minute // width * width, second=0, microsecond=0)
+    slot += timedelta(minutes=offset)
+    if now - slot < GRACE:
         return None
-    if workflow == "heat-leaders.yml":
-        if not 13 <= now.hour <= 20 or cutoff.hour < 13:
-            return None
-        slot = cutoff.replace(minute=cutoff.minute // 10 * 10, second=0, microsecond=0)
-        # Avoid dispatching the observer during the premarket or after regular hours.
-        local = slot.astimezone(ZoneInfo("America/New_York"))
-        local_now = now.astimezone(local.tzinfo)
-        if (local.hour, local.minute) < (9, 30) or local_now.hour >= 16:
-            return None
-        return slot
-    start = cutoff.replace(hour=7, minute=7, second=0, microsecond=0)
-    elapsed = (cutoff - start) // timedelta(minutes=30)
-    if not 0 <= elapsed < 30 or now.hour > 21:
+    if workflow == MARKET and not 7 <= slot.hour <= 21:
         return None
-    return start + elapsed * timedelta(minutes=30)
+    for name in (("XETR", "XNYS") if workflow == MARKET else ("XNYS",)):
+        cal = calendar(name)
+        day = slot.date().isoformat()
+        if cal.is_session(day) and cal.session_open(day) <= slot <= now < cal.session_close(day):
+            return slot
+    return None
 
 
-def gh(*args):
-    return subprocess.check_output(["gh", *args], text=True, timeout=30)
+def api(endpoint, *args):
+    raw = subprocess.check_output(
+        ["gh", "api", "-H", "X-GitHub-Api-Version: 2026-03-10", endpoint, *args],
+        text=True, timeout=30)
+    return json.loads(raw)
 
 
-def check(workflow, now, state_dir):
+def scan_status(workflow, run):
+    if run["status"] != "completed":
+        return "active"
+    if run["conclusion"] != "success":
+        return "failed"
+    jobs = api(f"{API}/runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100")
+    if len(jobs["jobs"]) != jobs["total_count"]:
+        raise ValueError("Incomplete job list")
+    for job in jobs["jobs"]:
+        if job["conclusion"] != "success":
+            continue
+        if workflow == MARKET and job["name"] == "quotes":
+            return "success"
+        if workflow == HEAT and job["name"] == "observation" and any(
+            step["name"] == "Verified intraday reading" and step["conclusion"] == "success"
+            for step in job["steps"]
+        ):
+            return "success"
+    return "failed"
+
+
+def save(path, state):
+    tmp = path.with_suffix(".tmp")
+    with tmp.open("w") as out:
+        json.dump(state, out)
+        out.flush()
+        os.fsync(out.fileno())
+    tmp.replace(path)
+    fd = os.open(path.parent, os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def check(workflow, now, directory, clock=None):
+    # A stable lock inode covers lookup, reservation, dispatch and acknowledgement.
+    with (directory / (workflow + ".lock")).open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return "busy"
+        return reconcile(workflow, now, directory / workflow, clock)
+
+
+def reconcile(workflow, now, path, clock):
     slot = due_slot(workflow, now)
-    if slot is None:
-        return
-    stamp = slot.strftime("%Y-%m-%dT%H:%M:%SZ")
-    marker = state_dir / workflow
-    if marker.exists() and marker.read_text() == stamp:
-        return
-    url = (f"repos/{REPO}/actions/workflows/{workflow}/runs?branch=main"
-           f"&created=%3E%3D{stamp}&per_page=100")
-    runs = json.loads(gh("api", url))["workflow_runs"]
-    # A workflow_run can finish green with its quotes job skipped.
-    for run in runs:
-        if workflow == "market.yml" and run["event"] == "workflow_run" and run["conclusion"] == "success":
-            jobs_url = f"repos/{REPO}/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs"
-            jobs = json.loads(gh("api", jobs_url))["jobs"]
-            if any(job["name"] == "quotes" and job["conclusion"] == "success" for job in jobs):
-                return
-    if any(r["event"] in {"schedule", "push", "workflow_dispatch"}
-           and r["conclusion"] in {None, "success"} for r in runs):
-        return
-    args = ["workflow", "run", workflow, "--repo", REPO, "--ref", "main"]
-    if workflow == "heat-leaders.yml":
-        args.extend(["-f", "observe_only=true"])
-    gh(*args)
-    tmp = marker.with_suffix(".tmp")
-    tmp.write_text(stamp)
-    tmp.replace(marker)
-    print(f"{stamp} fallback requested for {workflow}", flush=True)
+    stamp = slot.strftime("%Y-%m-%dT%H:%M:%SZ") if slot else None
+    state = {}
+    if path.exists():
+        raw = path.read_text().strip()
+        if raw.endswith("Z") and not raw.startswith("{"):
+            # A v1 marker proves only that a request may already exist.
+            datetime.strptime(raw, "%Y-%m-%dT%H:%M:%SZ")
+            state = dict(slot=raw, attempts=1, phase="unknown")
+        else:
+            state = json.loads(raw)
+            if state["phase"] not in {"unknown", "requested", "failed", "success"}:
+                raise ValueError("Invalid watchdog state")
+
+    # Finish tracking a known fallback even across slot and session boundaries.
+    if state.get("phase") == "requested":
+        result = scan_status(workflow, api(f"{API}/runs/{state['run_id']}"))
+        if result == "active" and state["slot"] != stamp:
+            return "previous run active"
+        if result != "active":
+            state["phase"] = result
+            save(path, state)
+            print(f"{workflow} {state['slot']} run {state['run_id']} {result}", flush=True)
+
+    if not slot:
+        return "outside window or grace"
+    if state.get("slot") != stamp:
+        state = dict(slot=stamp, attempts=0, phase="failed")
+    if state["phase"] == "success":
+        return "success"
+
+    listing = api(f"{API}/workflows/{workflow}/runs?branch=main&created=%3E%3D{stamp}&per_page=100")
+    if len(listing["workflow_runs"]) != listing["total_count"]:
+        raise ValueError("Incomplete workflow run list")
+    active = state["phase"] == "requested"
+    for run in listing["workflow_runs"]:
+        if run["event"] not in {"schedule", "push", "workflow_dispatch", "workflow_run"}:
+            continue
+        result = scan_status(workflow, run)
+        if result == "success":
+            # A late native success covers the slot. Keep tracking any active fallback.
+            if state["phase"] != "requested":
+                state.update(phase="success", run_id=run["id"])
+                save(path, state)
+            return "success"
+        active |= result == "active"
+    if active:
+        return "active"
+    if state["phase"] == "unknown":
+        raise ValueError(f"{stamp}: dispatch outcome unknown; holding this slot")
+    if state["attempts"] >= MAX_REQUESTS:
+        raise ValueError(f"{stamp}: exhausted {MAX_REQUESTS} dispatch attempts")
+    current = clock() if clock else now
+    if due_slot(workflow, current) != slot:
+        return "window expired"
+    if state["attempts"] and current.timestamp() - state["last"] < BACKOFF.total_seconds():
+        return "backoff"
+
+    state.update(phase="unknown", attempts=state["attempts"] + 1, last=current.timestamp())
+    save(path, state)
+    fields = ["-f", "ref=main"]
+    if workflow == HEAT:
+        fields.extend(["-F", "inputs[observe_only]=true"])
+    response = api(f"{API}/workflows/{workflow}/dispatches", "--method", "POST", *fields)
+    run_id = response["workflow_run_id"]
+    if type(run_id) is not int or run_id < 1:
+        raise ValueError("Missing dispatch run ID")
+    state.update(phase="requested", run_id=run_id)
+    save(path, state)
+    return f"requested {run_id} (attempt {state['attempts']})"
 
 
 if __name__ == "__main__":
-    now = datetime.now(timezone.utc)
-    state_dir = Path(os.environ["STATE_DIRECTORY"])
-    state_dir.mkdir(parents=True, exist_ok=True)
+    def utc_now():
+        return datetime.now(timezone.utc)
+
+    directory = Path(os.environ["STATE_DIRECTORY"])
+    directory.mkdir(parents=True, exist_ok=True)
     errors = []
-    for name in ("market.yml", "heat-leaders.yml"):
+    for workflow in (MARKET, HEAT):
         try:
-            check(name, now, state_dir)
+            print(workflow, check(workflow, utc_now(), directory, utc_now), flush=True)
         except (OSError, subprocess.SubprocessError, ValueError, KeyError) as exc:
-            errors.append(f"{name}: {exc}")
+            errors.append(f"{workflow}: {exc}")
     if errors:
         sys.exit("\n".join(errors))

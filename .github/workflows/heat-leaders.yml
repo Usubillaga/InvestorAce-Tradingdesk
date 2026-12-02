@@ -19,7 +19,7 @@ permissions:
   contents: read
 jobs:
   observation:
-    if: github.event_name == 'workflow_dispatch' && inputs.observe_only
+    if: (github.event_name == 'workflow_dispatch' && inputs.observe_only) || github.event.schedule == '*/10 13-20 * * 1-5'
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -33,7 +33,11 @@ jobs:
           python-version: '3.12'
       - run: pip install 'exchange-calendars==4.11.3' 'pandas==2.3.3' 'pyarrow>=17,<24'
       - name: Check the current intraday observation
+        id: sample
         run: python ops/observe_heat.py
+      - name: Verified intraday reading
+        if: steps.sample.outputs.observed == 'true'
+        run: echo 'Verified intraday reading'
   verify:
     if: github.event_name != 'workflow_dispatch' || !inputs.observe_only
     runs-on: ubuntu-latest
