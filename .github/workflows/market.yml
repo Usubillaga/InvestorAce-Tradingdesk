@@ -1,6 +1,11 @@
 name: Intraday market pages
 on:
   workflow_dispatch:
+    inputs:
+      chain:
+        description: 'Started by the previous run (keeps the half-hourly sampling alive)'
+        required: false
+        default: 'false'
   workflow_run:
     workflows: ['Tradingdesk journal audit']
     branches: [main]
@@ -40,7 +45,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Check dashboard and paper execution before publishing
-        if: github.event_name != 'schedule'
+        if: github.event_name != 'schedule' && inputs.chain != 'true'
         run: |
           python3 -m unittest correction_study.test_model test_market_history
           node --check dist/app.js
@@ -91,7 +96,7 @@ jobs:
           cp -R dist _site/
           node package_panic.cjs _site/dist
       - name: Check native paper navigation on phone and desktop
-        if: github.event_name != 'schedule'
+        if: github.event_name != 'schedule' && inputs.chain != 'true'
         run: python3 tests/panic_navigation.py _site/dist
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -170,3 +175,41 @@ jobs:
             for (const artifact of data.artifacts.filter(a => a.name === 'github-pages')) {
               await github.rest.actions.deleteArtifact({owner, repo, artifact_id: artifact.id});
             }
+  rearm:
+    # GitHub's scheduler dropped most half-hourly starts (2 Dec 2026: after 08:14 CET none at 09:07, 09:37 or 10:07, so
+    # 0 of 17 European session prices). A run started by the schedule or by this chain waits for the next :07/:37 slot
+    # (07-21 UTC, weekdays) and starts that run itself; a workflow_dispatch made with GITHUB_TOKEN does start new runs.
+    # The chain ends after the last slot of the day; the next morning's schedule (or a manual start) begins a new one.
+    needs: quotes
+    if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.chain == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: write
+    steps:
+      - name: Wait for the next sampling slot and start it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          next=$(python3 - <<'PY'
+          from datetime import datetime, timedelta, timezone
+          now = datetime.now(timezone.utc)
+          for minutes in range(1, 40):
+              t = (now + timedelta(minutes=minutes)).replace(second=0, microsecond=0)
+              if t.weekday() < 5 and 7 <= t.hour <= 21 and t.minute in (7, 37):
+                  print(int(t.timestamp()))
+                  break
+          PY
+          )
+          if [ -z "$next" ]; then echo "No sampling slot in the next 40 minutes; the chain ends here."; exit 0; fi
+          wait=$(( next - $(date -u +%s) ))
+          echo "Next slot $(date -u -d @"$next" +%H:%M) UTC, waiting ${wait}s"
+          sleep "$wait"
+          # The schedule may have fired meanwhile: do not start a second run for the same slot.
+          others=$(gh api "repos/$REPO/actions/workflows/market.yml/runs?per_page=20" \
+            --jq "[.workflow_runs[] | select(.id != $RUN_ID and (.status == \"queued\" or .status == \"in_progress\" or .status == \"pending\" or .status == \"waiting\"))] | length")
+          if [ "$others" != "0" ]; then echo "Another run is already queued or running; not starting a duplicate."; exit 0; fi
+          gh api -X POST "repos/$REPO/actions/workflows/market.yml/dispatches" -f ref=main -f 'inputs[chain]=true'
+          echo "Started the run for $(date -u -d @"$next" +%H:%M) UTC."
