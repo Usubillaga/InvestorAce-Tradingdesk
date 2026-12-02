@@ -14,7 +14,7 @@ const RoundTwo = (() => {
       basis:'Die Kontorendite bezieht sich auf das volle Startvermögen einschließlich Cash. Ganze Stückzahlen und EUR/USD-Modellkurs bleiben fix. Der Drawdown verwendet die vollständige Reihe der Tagesschlusswerte.',
       costNote:'Beide Varianten starten für die Kostenrechnung aus demselben Vorbestand. Das Szenario kostet 5 Basispunkte je gehandeltem Euro. Der Schlusskurs löst keinen Verkauf aus. Nettowerte erfordern belegte Kosten, Dividenden und Zinsen.',
       missing:'Fehlende Kurse', sources:'Quellen', proof:'Abschlussbelege eintragen', inputs:'Eingefrorene Portfolios', archive:'Kursarchiv',
-      error:'Vergleichsdaten konnten nicht geladen werden.', cache:'Lokaler Datenstand · Aktualisierung nicht verfügbar',
+      error:'Vergleichsdaten konnten nicht geladen werden.', cache:'Letzter geprüfter Datenstand · Live-Daten fehlen oder sind nicht verifiziert',
       holiday:'Am 26.11. gelten für US-Werte die Schlusskurse des 25.11. WKL wird zum Amsterdamer Tagesschluss bewertet.'
     },
     en: {
@@ -30,7 +30,7 @@ const RoundTwo = (() => {
       basis:'Account returns use the full opening NAV including cash. Whole-share positions and the EUR/USD conversion are fixed. Drawdown uses the complete daily closing series.',
       costNote:'Both variants rebalance from the same prior holdings. The scenario charges 5 basis points on value traded. The end mark does not trigger a sale. Net figures require verified trading costs, dividends and cash interest.',
       missing:'Missing closes',sources:'Sources',proof:'Enter settlement evidence',inputs:'Frozen portfolios',archive:'Price archive',
-      error:'Comparison data could not be loaded.',cache:'Local snapshot · update unavailable',
+      error:'Comparison data could not be loaded.',cache:'Last verified snapshot · live data unavailable or unverified',
       holiday:'On 26 Nov, US listings carry the 25 Nov close. WKL uses its Amsterdam closing price.'
     },
     es: {
@@ -46,7 +46,7 @@ const RoundTwo = (() => {
       basis:'La rentabilidad usa todo el patrimonio inicial, incluido el efectivo. Se mantienen los títulos enteros y el cambio fijo EUR/USD. La caída máxima exige la serie completa de cierres diarios.',
       costNote:'Ambas variantes parten de las mismas posiciones previas para medir los costes. El escenario aplica 5 puntos básicos al volumen negociado. La valoración final no genera una venta. El cálculo neto exige costes, dividendos e intereses documentados.',
       missing:'Cierres pendientes',sources:'Fuentes',proof:'Registrar comprobantes del cierre',inputs:'Carteras originales',archive:'Archivo de cotizaciones',
-      error:'No se han podido cargar los datos.',cache:'Copia local · actualización no disponible',
+      error:'No se han podido cargar los datos.',cache:'Último estado verificado · datos en vivo no disponibles o sin verificar',
       holiday:'El 26/11 los valores de EE. UU. conservan el cierre del 25/11. WKL usa el cierre de Ámsterdam.'
     }
   };
