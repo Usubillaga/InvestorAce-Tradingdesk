@@ -33,12 +33,12 @@
   "selection": {
     "sources": {
       "SPY": {
-        "date": "2026-11-30",
-        "url": "https://github.com/kovagent/indexkit/blob/810784225db45a179ff1303be800676fec262d21/data/sp500/sp500-2026-12.parquet"
+        "date": "2026-12-02",
+        "url": "https://github.com/kovagent/indexkit/blob/73d38dee7b2c1e12122647fcf60f5240a68d99ac/data/sp500/sp500-2026-12.parquet"
       },
       "QQQ": {
-        "date": "2026-11-30",
-        "url": "https://github.com/kovagent/indexkit/blob/810784225db45a179ff1303be800676fec262d21/data/ndx/ndx-2026-12.parquet"
+        "date": "2026-12-02",
+        "url": "https://github.com/kovagent/indexkit/blob/73d38dee7b2c1e12122647fcf60f5240a68d99ac/data/ndx/ndx-2026-12.parquet"
       }
     },
     "candidates": [
@@ -49,10 +49,10 @@
           "AAPL"
         ],
         "weights": {
-          "SPY": 0.08144785,
-          "QQQ": 0.08805913
+          "SPY": 0.08011205,
+          "QQQ": 0.08632724
         },
-        "score": 0.08475349
+        "score": 0.08321964500000001
       },
       {
         "symbol": "NVDA",
@@ -61,10 +61,10 @@
           "NVDA"
         ],
         "weights": {
-          "SPY": 0.05819994999999999,
-          "QQQ": 0.06266437
+          "SPY": 0.05742874,
+          "QQQ": 0.0617302
         },
-        "score": 0.06043216
+        "score": 0.059579469999999995
       },
       {
         "symbol": "MSFT",
@@ -73,10 +73,10 @@
           "MSFT"
         ],
         "weights": {
-          "SPY": 0.05703342,
-          "QQQ": 0.06178571
+          "SPY": 0.05534744,
+          "QQQ": 0.059764540000000005
         },
-        "score": 0.059409565
+        "score": 0.05755599
       },
       {
         "symbol": "GOOGL",
@@ -86,10 +86,10 @@
           "GOOGL"
         ],
         "weights": {
-          "SPY": 0.04917312,
-          "QQQ": 0.05700912
+          "SPY": 0.0482183,
+          "QQQ": 0.055718000000000004
         },
-        "score": 0.053091120000000006
+        "score": 0.051968150000000005
       },
       {
         "symbol": "AMZN",
@@ -98,10 +98,10 @@
           "AMZN"
         ],
         "weights": {
-          "SPY": 0.04003725,
-          "QQQ": 0.04756944
+          "SPY": 0.040295500000000005,
+          "QQQ": 0.04771725
         },
-        "score": 0.043803345
+        "score": 0.044006375
       },
       {
         "symbol": "TSLA",
@@ -110,10 +110,10 @@
           "TSLA"
         ],
         "weights": {
-          "SPY": 0.01838284,
-          "QQQ": 0.03704576
+          "SPY": 0.0187172,
+          "QQQ": 0.03759433
         },
-        "score": 0.027714299999999997
+        "score": 0.028155765
       },
       {
         "symbol": "META",
@@ -122,13 +122,13 @@
           "META"
         ],
         "weights": {
-          "SPY": 0.02202336,
-          "QQQ": 0.032106710000000004
+          "SPY": 0.02229295,
+          "QQQ": 0.03239175
         },
-        "score": 0.027065035
+        "score": 0.027342349999999998
       }
     ],
-    "checked": "2026-12-02T16:10:34.825168+00:00"
+    "checked": "2026-12-03T15:24:23.071289+00:00"
   },
   "monitor": {
     "day": "2026-11-30",
@@ -159,7 +159,9 @@
     },
     "url": "https://github.com/Usubillaga/InvestorAce/blob/main/history/_builds/20261130T160956661711-76b373b722a14c7e872e24130b097872/observation.json"
   },
-  "warnings": [],
+  "warnings": [
+    "NO_NEW_READING"
+  ],
   "missed_checks": [],
-  "preview_day": "2026-12-02"
+  "preview_day": "2026-12-03"
 }
