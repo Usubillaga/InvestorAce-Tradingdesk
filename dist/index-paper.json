@@ -1,7 +1,63 @@
 {
   "model": "index-day-v1",
   "equity": 9832.56,
-  "signals": [],
+  "signals": [
+    {
+      "session": "2026-12-04",
+      "submitted": "2026-12-03T21:37:29.006263+00:00",
+      "symbol": "SPY",
+      "index": "S&P 500",
+      "side": "LONG",
+      "reference": 739.1799926757812,
+      "stop_distance": 30.957850864955358,
+      "budget": 1474.88,
+      "risk": 49.16
+    },
+    {
+      "session": "2026-12-04",
+      "submitted": "2026-12-03T21:37:29.006263+00:00",
+      "symbol": "QQQ",
+      "index": "Nasdaq-100",
+      "side": "LONG",
+      "reference": 672.1599731445312,
+      "stop_distance": 42.04571533203125,
+      "budget": 1474.88,
+      "risk": 49.16
+    },
+    {
+      "session": "2026-12-04",
+      "submitted": "2026-12-03T21:37:29.006263+00:00",
+      "symbol": "DAX",
+      "index": "DAX",
+      "side": "FLAT",
+      "reference": 43.25,
+      "stop_distance": 1.378570556640625,
+      "budget": 1474.88,
+      "risk": 49.16
+    },
+    {
+      "session": "2026-12-04",
+      "submitted": "2026-12-03T21:37:29.006263+00:00",
+      "symbol": "DIA",
+      "index": "Dow Jones Industrial Average",
+      "side": "LONG",
+      "reference": 511.7300109863281,
+      "stop_distance": 17.671421595982142,
+      "budget": 1474.88,
+      "risk": 49.16
+    },
+    {
+      "session": "2026-12-04",
+      "submitted": "2026-12-03T21:37:29.006263+00:00",
+      "symbol": "IWM",
+      "index": "Russell 2000",
+      "side": "LONG",
+      "reference": 276.7099914550781,
+      "stop_distance": 11.281420026506696,
+      "budget": 1474.88,
+      "risk": 49.16
+    }
+  ],
   "trades": [
     {
       "session": "2026-11-23",
@@ -403,6 +459,6 @@
       "net": 3.12
     }
   ],
-  "as_of": "2026-12-01",
-  "target": "2026-12-02"
+  "as_of": "2026-12-03",
+  "target": "2026-12-04"
 }
