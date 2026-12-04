@@ -4,8 +4,8 @@
  "entry": "2026-11-24",
  "end": "2026-12-08",
  "mark": "2026-12-03",
- "expected_mark": "2026-12-03",
- "built": "2026-12-04T13:24:14.179949+00:00",
+ "expected_mark": "2026-12-04",
+ "built": "2026-12-04T21:15:19.384202+00:00",
  "fx": 0.890631,
  "accounts": {
   "score": {
@@ -179,13 +179,35 @@
    ],
    "volume": 15312.211059004701,
    "orders": 22,
-   "drawdown": 0.5284710850171126,
-   "peak_day": "2026-12-02",
-   "trough_day": "2026-12-03",
+   "drawdown": null,
+   "peak_day": null,
+   "trough_day": null,
    "final_nav": null,
    "net_nav": null,
    "settlement": null,
-   "pending_days": []
+   "pending_days": [
+    {
+     "day": "2026-12-04",
+     "nav": null,
+     "missing": [
+      "ADBE",
+      "BKNG",
+      "MU",
+      "GEN",
+      "INTU",
+      "DLO",
+      "GDDY",
+      "CNX",
+      "ZTS",
+      "WKL.AS",
+      "MO",
+      "TTD",
+      "CRM",
+      "ENS",
+      "LULU"
+     ]
+    }
+   ]
   },
   "rules": {
    "capital": 26300.45,
@@ -348,15 +370,36 @@
      "missing": []
     }
    ],
-   "volume": 8014.200656743826,
+   "volume": 8014.200656743827,
    "orders": 9,
-   "drawdown": 0.7258354621789587,
-   "peak_day": "2026-12-02",
-   "trough_day": "2026-12-03",
+   "drawdown": null,
+   "peak_day": null,
+   "trough_day": null,
    "final_nav": null,
    "net_nav": null,
    "settlement": null,
-   "pending_days": []
+   "pending_days": [
+    {
+     "day": "2026-12-04",
+     "nav": null,
+     "missing": [
+      "BKNG",
+      "MO",
+      "CNX",
+      "ZTS",
+      "WKL.AS",
+      "GDDY",
+      "GEN",
+      "ADBE",
+      "ENS",
+      "MU",
+      "LULU",
+      "TTD",
+      "CRM",
+      "OXY"
+     ]
+    }
+   ]
   }
  },
  "benchmark": {
@@ -367,6 +410,7 @@
   "2026-11-30": 7344.72998,
   "2026-12-01": 7404.200195,
   "2026-12-02": 7401.259766,
-  "2026-12-03": 7405.97998
+  "2026-12-03": 7405.97998,
+  "2026-12-04": null
  }
 }
