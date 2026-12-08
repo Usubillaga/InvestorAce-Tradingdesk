@@ -3,9 +3,9 @@
  "round": "v18-2026-11-24",
  "entry": "2026-11-24",
  "end": "2026-12-08",
- "mark": "2026-12-04",
+ "mark": "2026-12-07",
  "expected_mark": "2026-12-07",
- "built": "2026-12-08T07:53:27.382422+00:00",
+ "built": "2026-12-08T09:31:27.417320+00:00",
  "fx": 0.890631,
  "accounts": {
   "score": {
@@ -20,7 +20,7 @@
      "entry": 232.080002,
      "currency": "USD",
      "cost": 2687.069375396406,
-     "close": 218.600006
+     "close": 214.910004
     },
     {
      "symbol": "BKNG",
@@ -28,7 +28,7 @@
      "entry": 146.639999,
      "currency": "USD",
      "cost": 2481.4404500380106,
-     "close": 150.5
+     "close": 148.690002
     },
     {
      "symbol": "MU",
@@ -36,7 +36,7 @@
      "entry": 629.789978,
      "currency": "USD",
      "cost": 2804.55238948059,
-     "close": 727.080017
+     "close": 678.119995
     },
     {
      "symbol": "GEN",
@@ -44,7 +44,7 @@
      "entry": 29.950001,
      "currency": "USD",
      "cost": 2400.69594065679,
-     "close": 32.27
+     "close": 31.549999
     },
     {
      "symbol": "INTU",
@@ -52,7 +52,7 @@
      "entry": 279.420013,
      "currency": "USD",
      "cost": 2239.7411303838267,
-     "close": 276.649994
+     "close": 273.769989
     },
     {
      "symbol": "DLO",
@@ -60,7 +60,7 @@
      "entry": 12.3,
      "currency": "USD",
      "cost": 2190.95226,
-     "close": 12.235
+     "close": 12.19
     },
     {
      "symbol": "GDDY",
@@ -68,7 +68,7 @@
      "entry": 102.279999,
      "currency": "USD",
      "cost": 2004.062231366118,
-     "close": 100.620003
+     "close": 100.470001
     },
     {
      "symbol": "CNX",
@@ -76,7 +76,7 @@
      "entry": 34.360001,
      "currency": "USD",
      "cost": 1621.9103486834426,
-     "close": 35.57
+     "close": 36.029999
     },
     {
      "symbol": "ZTS",
@@ -84,7 +84,7 @@
      "entry": 81.470001,
      "currency": "USD",
      "cost": 1378.6344607519886,
-     "close": 81.5
+     "close": 83.32
     },
     {
      "symbol": "WKL.AS",
@@ -92,7 +92,7 @@
      "entry": 86.5,
      "currency": "EUR",
      "cost": 1211.0,
-     "close": 91.940002
+     "close": 92.5
     },
     {
      "symbol": "MO",
@@ -100,7 +100,7 @@
      "entry": 74.82,
      "currency": "USD",
      "cost": 1199.46620556,
-     "close": 79.279999
+     "close": 79.220001
     },
     {
      "symbol": "TTD",
@@ -108,7 +108,7 @@
      "entry": 14.07,
      "currency": "USD",
      "cost": 1202.99310432,
-     "close": 14.97
+     "close": 14.19
     },
     {
      "symbol": "CRM",
@@ -116,7 +116,7 @@
      "entry": 193.259995,
      "currency": "USD",
      "cost": 1204.863398247915,
-     "close": 180.229996
+     "close": 180.210007
     },
     {
      "symbol": "ENS",
@@ -124,7 +124,7 @@
      "entry": 127.230003,
      "currency": "USD",
      "cost": 906.5198784151439,
-     "close": 137.190002
+     "close": 132.389999
     },
     {
      "symbol": "LULU",
@@ -132,7 +132,7 @@
      "entry": 106.050003,
      "currency": "USD",
      "cost": 755.611361775144,
-     "close": 102.559998
+     "close": 96.889999
     }
    ],
    "days": [
@@ -180,39 +180,22 @@
      "day": "2026-12-04",
      "nav": 27009.69722788602,
      "missing": []
+    },
+    {
+     "day": "2026-12-07",
+     "nav": 26544.540680889,
+     "missing": []
     }
    ],
-   "volume": 15312.211059004703,
+   "volume": 15312.211059004701,
    "orders": 22,
-   "drawdown": null,
-   "peak_day": null,
-   "trough_day": null,
+   "drawdown": 1.722183492367213,
+   "peak_day": "2026-12-04",
+   "trough_day": "2026-12-07",
    "final_nav": null,
    "net_nav": null,
    "settlement": null,
-   "pending_days": [
-    {
-     "day": "2026-12-07",
-     "nav": null,
-     "missing": [
-      "ADBE",
-      "BKNG",
-      "MU",
-      "GEN",
-      "INTU",
-      "DLO",
-      "GDDY",
-      "CNX",
-      "ZTS",
-      "WKL.AS",
-      "MO",
-      "TTD",
-      "CRM",
-      "ENS",
-      "LULU"
-     ]
-    }
-   ]
+   "pending_days": []
   },
   "rules": {
    "capital": 26300.45,
@@ -226,7 +209,7 @@
      "entry": 146.639999,
      "currency": "USD",
      "cost": 1697.8276763417969,
-     "close": 150.5
+     "close": 148.690002
     },
     {
      "symbol": "MO",
@@ -234,7 +217,7 @@
      "entry": 74.82,
      "currency": "USD",
      "cost": 1532.65126266,
-     "close": 79.279999
+     "close": 79.220001
     },
     {
      "symbol": "CNX",
@@ -242,7 +225,7 @@
      "entry": 34.360001,
      "currency": "USD",
      "cost": 1958.5332512403836,
-     "close": 35.57
+     "close": 36.029999
     },
     {
      "symbol": "ZTS",
@@ -250,7 +233,7 @@
      "entry": 81.470001,
      "currency": "USD",
      "cost": 1451.1941692126197,
-     "close": 81.5
+     "close": 83.32
     },
     {
      "symbol": "WKL.AS",
@@ -258,7 +241,7 @@
      "entry": 86.5,
      "currency": "EUR",
      "cost": 1297.5,
-     "close": 91.940002
+     "close": 92.5
     },
     {
      "symbol": "GDDY",
@@ -266,7 +249,7 @@
      "entry": 102.279999,
      "currency": "USD",
      "cost": 1639.687280208642,
-     "close": 100.620003
+     "close": 100.470001
     },
     {
      "symbol": "GEN",
@@ -274,7 +257,7 @@
      "entry": 29.950001,
      "currency": "USD",
      "cost": 2160.6263465911106,
-     "close": 32.27
+     "close": 31.549999
     },
     {
      "symbol": "ADBE",
@@ -282,7 +265,7 @@
      "entry": 232.080002,
      "currency": "USD",
      "cost": 2273.6740868738816,
-     "close": 218.600006
+     "close": 214.910004
     },
     {
      "symbol": "ENS",
@@ -290,7 +273,7 @@
      "entry": 127.230003,
      "currency": "USD",
      "cost": 1473.0948024246088,
-     "close": 137.190002
+     "close": 132.389999
     },
     {
      "symbol": "MU",
@@ -298,7 +281,7 @@
      "entry": 629.789978,
      "currency": "USD",
      "cost": 1121.820955792236,
-     "close": 727.080017
+     "close": 678.119995
     },
     {
      "symbol": "LULU",
@@ -306,7 +289,7 @@
      "entry": 106.050003,
      "currency": "USD",
      "cost": 566.708521331358,
-     "close": 102.559998
+     "close": 96.889999
     },
     {
      "symbol": "TTD",
@@ -314,7 +297,7 @@
      "entry": 14.07,
      "currency": "USD",
      "cost": 952.3695409199998,
-     "close": 14.97
+     "close": 14.19
     },
     {
      "symbol": "CRM",
@@ -322,7 +305,7 @@
      "entry": 193.259995,
      "currency": "USD",
      "cost": 1032.74005564107,
-     "close": 180.229996
+     "close": 180.210007
     },
     {
      "symbol": "OXY",
@@ -378,38 +361,22 @@
      "day": "2026-12-04",
      "nav": 26901.697577228646,
      "missing": []
+    },
+    {
+     "day": "2026-12-07",
+     "nav": 26630.065221739034,
+     "missing": []
     }
    ],
    "volume": 8014.200656743826,
    "orders": 9,
-   "drawdown": null,
-   "peak_day": null,
-   "trough_day": null,
+   "drawdown": 1.1994254442837304,
+   "peak_day": "2026-12-02",
+   "trough_day": "2026-12-07",
    "final_nav": null,
    "net_nav": null,
    "settlement": null,
-   "pending_days": [
-    {
-     "day": "2026-12-07",
-     "nav": null,
-     "missing": [
-      "BKNG",
-      "MO",
-      "CNX",
-      "ZTS",
-      "WKL.AS",
-      "GDDY",
-      "GEN",
-      "ADBE",
-      "ENS",
-      "MU",
-      "LULU",
-      "TTD",
-      "CRM",
-      "OXY"
-     ]
-    }
-   ]
+   "pending_days": []
   }
  },
  "benchmark": {
@@ -422,6 +389,6 @@
   "2026-12-02": 7401.259766,
   "2026-12-03": 7405.97998,
   "2026-12-04": 7297.069824,
-  "2026-12-07": null
+  "2026-12-07": 7222.540039
  }
 }
