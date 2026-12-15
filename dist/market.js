@@ -91,6 +91,27 @@ function breadthBlock() {
   ${eligible.length?`<div class="breadthbar" aria-hidden="true"><i style="width:${100*up/eligible.length}%"></i><b style="width:${100*down/eligible.length}%"></b></div><p>▲ ${up} steigend · ▼ ${down} fallend · ${flat} unverändert</p>`:badge('Intraday-Breite offen','warn')}
   <p><strong>${pct(b?.value)}</strong> über SMA 200 · Archivstichprobe ${n(b?.count)} Werte · Build ${day(data.captured)}</p></article>`;
 }
+const breadthDate = v => typeof v==='string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && finite(Date.parse(v));
+function rspBreadthPanel(p) {
+  const valid=p?.schema==='rsp-spy-breadth-v1' && ['ok','stale'].includes(p.status) && breadthDate(p.as_of)
+    && [1,20,63].every(w=>finite(p.ratio?.[w])) && finite(p.rsp20) && finite(p.spy20)
+    && Array.isArray(p.chart) && p.chart.length===64
+    && p.chart.every((row,i)=>Array.isArray(row) && breadthDate(row[0]) && finite(row[1]) && row[1]>0 && (!i || row[0]>p.chart[i-1][0]))
+    && p.chart.at(-1)[0]===p.as_of;
+  const fresh=valid && p.status==='ok' && p.as_of===p.expected_as_of && finite(p.fresh_until) && Date.now()/1000 < p.fresh_until;
+  const format=v=>`${v>0?'+':''}${pct(v)}`;
+  const status=valid ? (fresh?'Letzter abgeschlossener US-Handelstag':'Veraltet · letzter verifizierter Stand') : 'Nicht verfügbar';
+  return `<article id="rsp-spy-breadth" class="panel panel-pad rsp-breadth" aria-labelledby="rsp-breadth-title">
+    <div class="market-heading"><h2 id="rsp-breadth-title">US-Marktbreite · RSP / SPY</h2><span class="badge ${fresh?'soft':'warn'}">${status}</span></div>
+    <p>RSP gewichtet die S&amp;P-500-Unternehmen gleich, SPY nach Börsenwert. Ein Plus zeigt nur, welcher ETF besser lief: Beide können gleichzeitig fallen.</p>
+    ${valid?`<div class="rsp-metrics" aria-label="Relative Entwicklung"><div><small>1 Handelstag</small><strong>${format(p.ratio[1])}</strong></div><div><small>20 Handelstage</small><strong>${format(p.ratio[20])}</strong></div><div><small>63 Handelstage</small><strong>${format(p.ratio[63])}</strong></div></div>
+      <p class="fine">Schlussstand ${day(p.as_of)} · 20 Tage einzeln: RSP ${format(p.rsp20)}, SPY ${format(p.spy20)} · Verhältnis seit Chartbeginn auf 100 normiert</p>
+      ${marketPlot(p.chart)}`:'<p class="fine">Noch kein vollständiges Paar bereinigter US-Schlusskurse. Fehlende Daten zählen nicht als neutrales Signal.</p>'}
+    <p><strong>Beobachtung, kein Kaufsignal.</strong> Das Panik-Thermometer und die Unter-17-Regel bleiben unverändert.</p>
+    <details><summary>Was zeigte der Backtest?</summary><p>Beim 20-Tage-Filter wären 3 von 10 Paniksignalen gehandelt worden. Nach 252 Handelstagen: +6,2 % mit Filter, +4,8 % bei gleichem Kapitaleinsatz ohne Filter. Ohne die beiden 2008-Signale lag der Filter 2,3 Prozentpunkte zurück. Kleine historische Stichprobe, kein stabiler Vorteil.</p></details>
+    <p class="fine">Ausschüttungs- und splitbereinigte USD-Schlusskurse, je Sitzung aus derselben Quelle: <a href="https://finance.yahoo.com/quote/RSP/history/">RSP</a> · <a href="https://finance.yahoo.com/quote/SPY/history/">SPY</a>.</p>
+  </article>`;
+}
 function marketPanel() {
   const moves=data.market?.moves || [];
   const m=moves.find(m=>m.symbol===instrument);
@@ -108,6 +129,7 @@ function marketPanel() {
   <p>Vortag ${pct(q?change(q):m?.change_pct)} · Tagesamplitude ${pct(amplitude)} · (Hoch − Tief) / Vortagsschluss</p>
   <div class="controls">${button('Sitzung','plot-mode','small','data-key="session"')} ${button('Archiv','plot-mode','small','data-key="archive"')}</div>
   ${marketPlot(points)}<div class="fine">${intraday?'5-Minuten-Kurse · Yahoo Finance': 'Archivierte Kurse · InvestorAce'} · Kursstand ${q?quoteTime(q.at):day(m?.date)}</div></article>${breadthBlock()}</div>
+  ${rspBreadthPanel(sessionData?.breadth)}
   <article class="panel">${panelHead('Indizes, Volatilität & Makro','Kurszeit je Instrument · Archivwerte sind gekennzeichnet')}
   ${cells(['Markt','Kurs','Δ Vortag','Kurszeit','Datenstatus'],moves.map(m=>{const q=sessionData?.quotes[m.symbol];return [button(esc(m.name),'instrument','small',`data-key="${esc(m.symbol)}"`),n(q?.price??m.close),pct(q?change(q):m.change_pct),q?quoteTime(q.at):day(m.date),badge(quoteState(q),'soft')];}))}</article>`;
 }
