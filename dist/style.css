@@ -92,3 +92,5 @@ dialog{width:min(760px,calc(100% - 24px));max-height:88dvh;overflow:auto;border:
 
 @media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.sidebar,#nav{min-width:0}}
 @media(min-width:901px){.sidebar{overflow-y:auto}}
+
+.rsp-breadth .rsp-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.rsp-metrics>div{background:var(--panel2,#182635);border:1px solid var(--line,#304458);padding:10px;border-radius:8px}.rsp-metrics small,.rsp-metrics strong{display:block}.rsp-metrics strong{font-variant-numeric:tabular-nums;font-size:1.04rem}.rsp-breadth summary{cursor:pointer;width:fit-content}.rsp-breadth .price-plot svg{max-height:160px}

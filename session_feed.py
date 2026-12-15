@@ -10,6 +10,8 @@ from pathlib import Path
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
+from breadth_feed import build_breadth
+
 ROOT = Path(__file__).resolve().parent
 TRADINGVIEW_EXCHANGES = {"Nasdaq": "NASDAQ", "NYSE": "NYSE"}
 # EURO STOXX 50 price index (SX5E, ISIN EU0009658145): https://stoxx.com/index/sx5e/factsheet/
@@ -169,6 +171,11 @@ def main():
         raise SystemExit('Quote feed unavailable')
     now = int(time.time())
     result = dict(version=1, sampled=now, snapshot=snapshot['current'], quotes=quotes, missing=missing, scanner=scanner, watch=WATCHLIST)
+    try:
+        prior_breadth = json.loads(target.read_text()).get('breadth')
+    except (OSError, ValueError, AttributeError):
+        prior_breadth = None
+    result['breadth'] = build_breadth(previous=prior_breadth)
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp = target.with_suffix('.tmp')
     tmp.write_text(json.dumps(result, allow_nan=False, separators=(',', ':')))
