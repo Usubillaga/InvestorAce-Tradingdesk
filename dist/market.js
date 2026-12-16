@@ -112,7 +112,22 @@ function rspBreadthPanel(p) {
     <p class="fine">Ausschüttungs- und splitbereinigte USD-Schlusskurse, je Sitzung aus derselben Quelle: <a href="https://finance.yahoo.com/quote/RSP/history/">RSP</a> · <a href="https://finance.yahoo.com/quote/SPY/history/">SPY</a>.</p>
   </article>`;
 }
-function marketPanel() {
+function mountMarketCreditRegime(root) {
+  if (!root?.querySelector('[data-credit-regime]')) return;
+  if (typeof window.InvestorAceCreditRegime?.mount === 'function') {
+    window.InvestorAceCreditRegime.mount(root);
+    return;
+  }
+  const id = 'investorace-credit-regime-script';
+  if (document.getElementById(id)) return;
+  const script = document.createElement('script');
+  script.id = id;
+  script.src = '/InvestorAce/credit-regime/panel.js';
+  // If the shared script is unavailable, the static neutral-free notice remains visible.
+  script.addEventListener('load', () => mountMarketCreditRegime(document.querySelector('#main')), {once:true});
+  document.head.append(script);
+}
+function marketPanel({creditRegime=false}={}) {
   const moves=data.market?.moves || [];
   const m=moves.find(m=>m.symbol===instrument);
   const stock=data.scorecard.find(r=>r.symbol===instrument)
@@ -130,6 +145,11 @@ function marketPanel() {
   <div class="controls">${button('Sitzung','plot-mode','small','data-key="session"')} ${button('Archiv','plot-mode','small','data-key="archive"')}</div>
   ${marketPlot(points)}<div class="fine">${intraday?'5-Minuten-Kurse · Yahoo Finance': 'Archivierte Kurse · InvestorAce'} · Kursstand ${q?quoteTime(q.at):day(m?.date)}</div></article>${breadthBlock()}</div>
   ${rspBreadthPanel(sessionData?.breadth)}
+  ${creditRegime?`<article id="credit-regime" class="panel panel-pad" data-credit-regime data-lang="de" aria-label="Kreditregime">
+    <h2>Kreditregime</h2>
+    <p>Nicht verfügbar, solange keine geprüfte OFR-Lesung geladen ist. Kein Handelssignal.</p>
+    <p class="fine"><a href="https://www.financialresearch.gov/financial-stress-index/">Offizielle Quelle: OFR Financial Stress Index</a></p>
+  </article>`:''}
   <article class="panel">${panelHead('Indizes, Volatilität & Makro','Kurszeit je Instrument · Archivwerte sind gekennzeichnet')}
   ${cells(['Markt','Kurs','Δ Vortag','Kurszeit','Datenstatus'],moves.map(m=>{const q=sessionData?.quotes[m.symbol];return [button(esc(m.name),'instrument','small',`data-key="${esc(m.symbol)}"`),n(q?.price??m.close),pct(q?change(q):m.change_pct),q?quoteTime(q.at):day(m.date),badge(quoteState(q),'soft')];}))}</article>`;
 }

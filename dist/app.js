@@ -389,6 +389,9 @@ function historyRows(rows) {
     badge('Lokal · manuell','warn')]));
 }
 function paint(focus=false) {
+  // Keep the private, in-memory ICE fields intact when quotes repaint this view.
+  const creditPanel = state.page==='market' ? main.querySelector('[data-credit-regime]') : null;
+  const creditFocus = creditPanel?.contains(document.activeElement) ? document.activeElement : null;
   const nav = $('#nav');
   if (!nav.children.length) {
     nav.innerHTML = navItems.map(([key,title],i)=>
@@ -418,8 +421,13 @@ function paint(focus=false) {
   } else if (!data) {
     main.innerHTML=snapshotFailed ? notice('Der archivierte Datensatz konnte nicht geladen werden. <a href="https://usubillaga.github.io/InvestorAce/">InvestorAce-Hauptreport öffnen</a>.') :
       '<div class="loading" role="status">InvestorAce-Daten werden geladen …</div>';
-  } else main.innerHTML = ({overview,market:()=>header('Markt & Intraday','Indexkurse, Marktbreite und regelbasierte Paper-Ausführungen.')+marketPanel()+sessionBook(),scanner:scannerPage,active:live,paper:paperPage,'long-short':()=>header('Long / Short','Automatisches Paper-Konto von InvestorAce.')+codexPaperPanel()+competitionPanel(),evidence:evidencePage,score:scorePage,journal})[state.page]();
+  } else main.innerHTML = ({overview,market:()=>header('Markt & Intraday','Indexkurse, Marktbreite und regelbasierte Paper-Ausführungen.')+marketPanel({creditRegime:true})+sessionBook(),scanner:scannerPage,active:live,paper:paperPage,'long-short':()=>header('Long / Short','Automatisches Paper-Konto von InvestorAce.')+codexPaperPanel()+competitionPanel(),evidence:evidencePage,score:scorePage,journal})[state.page]();
+  if (state.page==='market') {
+    if (creditPanel) main.querySelector('[data-credit-regime]')?.replaceWith(creditPanel);
+    mountMarketCreditRegime(main);
+  }
   if (focus) main.focus({preventScroll:true});
+  else creditFocus?.focus({preventScroll:true});
 }
 function show(title, content) {
   $('#dialog-title').textContent = title;
