@@ -30,3 +30,60 @@ test('unavailable or malformed feed never turns into a neutral 0 percent quote',
     assert.doesNotMatch(text,/0\.00 %|<polyline/);
   }
 });
+
+test('Market route provides an explicit German unavailable fallback with official OFR link',()=>{
+  const ctx=vm.createContext({
+    data:{scorecard:[],market:{moves:[]}},state:{},instrument:'SPY',chartMode:'archive',
+    sessionData:null,esc:String,n:String,pct:String,badge:()=>'',button:()=>'',panelHead:()=>'',cells:()=>'',day:String,
+  });
+  vm.runInContext(source+'\nbreadthBlock=()=>""; marketPlot=()=>""; quoteState=()=>""; freshQuote=()=>false;',ctx);
+  const html=vm.runInContext('marketPanel({creditRegime:true})',ctx);
+  assert.match(html,/data-credit-regime\b[^>]*data-lang="de"/);
+  assert.match(html,/Nicht verfügbar/i);
+  assert.match(html,/https:\/\/www\.financialresearch\.gov\/financial-stress-index\//);
+  assert.doesNotMatch(vm.runInContext('marketPanel()',ctx),/data-credit-regime/);
+});
+
+test('native Market route hydrates only from the fixed same-origin script once and preserves the in-memory ICE form',()=>{
+  const app=readFileSync('dist/app.js','utf8');
+  const paint=app.slice(app.indexOf('function paint('),app.indexOf('function show('));
+  const scripts=[], mounts=[], calls=[], input={value:'3.85',focus:()=>calls.push('focus')};
+  let node=null;
+  const makeNode=()=>({contains:x=>x===input,replaceWith(previous){node=previous;}});
+  const main={
+    set innerHTML(html){node=html.includes('data-credit-regime')?makeNode():null;},
+    querySelector(selector){return selector==='[data-credit-regime]'?node:null;},
+    focus(){},
+  };
+  const nav={children:[{}],querySelector:()=>({textContent:'Market',hasAttribute:()=>true})};
+  const doc={
+    activeElement:null,querySelector:selector=>selector==='#main'?main:null,
+    createElement:()=>({addEventListener(e,f){this[e]=f;}}),
+    getElementById:id=>scripts.find(s=>s.id===id),
+    head:{append(s){scripts.push(s);}},
+  };
+  const window={};
+  const ctx=vm.createContext({
+    document:doc,window,main,DeskPanic:{label:()=>''},state:{page:'overview'},data:{scorecard:[],market:{moves:[]}},snapshotFailed:false,sessionData:null,
+    header:()=>'',sessionBook:()=>'',overview:()=>'',scannerPage:()=>'',live:()=>'',paperPage:()=>'',evidencePage:()=>'',scorePage:()=>'',journal:()=>'',route:()=>{},
+    icon:()=>'',notice:()=>'',esc:String,n:String,pct:String,badge:()=>'',button:()=>'',panelHead:()=>'',cells:()=>'',day:String,
+    $:id=>id==='#nav'?nav:(id==='#main'?main:{classList:{toggle(){}}}),
+  });
+  vm.runInContext(source+'\nbreadthBlock=()=>""; marketPlot=()=>""; quoteState=()=>""; freshQuote=()=>false;\n'+paint,ctx);
+  vm.runInContext('paint()',ctx);
+  assert.equal(scripts.length,0);
+  vm.runInContext('state.page="market"; paint()',ctx);
+  assert.equal(scripts.length,1);
+  assert.equal(scripts[0].src,'/InvestorAce/credit-regime/panel.js');
+  const previous=node;
+  node.input=input;
+  doc.activeElement=input;
+  window.InvestorAceCreditRegime={mount:root=>mounts.push(root)};
+  scripts[0].load();
+  vm.runInContext('paint()',ctx);
+  assert.equal(scripts.length,1);
+  assert.equal(node,previous);
+  assert.equal(node.input.value,'3.85');
+  assert.equal(mounts.at(-1),main);
+  assert.deepEqual(calls,['focus']);
+});
