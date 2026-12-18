@@ -33,12 +33,12 @@
   "selection": {
     "sources": {
       "SPY": {
-        "date": "2026-12-16",
-        "url": "https://github.com/kovagent/indexkit/blob/300de2faaf507d8c5e00e5c9e8f127419895098d/data/sp500/sp500-2026-12.parquet"
+        "date": "2026-12-17",
+        "url": "https://github.com/kovagent/indexkit/blob/67fdd8eb2b90f4831c06d75a793a091dc79a9871/data/sp500/sp500-2026-12.parquet"
       },
       "QQQ": {
-        "date": "2026-12-16",
-        "url": "https://github.com/kovagent/indexkit/blob/300de2faaf507d8c5e00e5c9e8f127419895098d/data/ndx/ndx-2026-12.parquet"
+        "date": "2026-12-17",
+        "url": "https://github.com/kovagent/indexkit/blob/67fdd8eb2b90f4831c06d75a793a091dc79a9871/data/ndx/ndx-2026-12.parquet"
       }
     },
     "candidates": [
@@ -49,22 +49,10 @@
           "AAPL"
         ],
         "weights": {
-          "SPY": 0.07903626,
-          "QQQ": 0.08372335
+          "SPY": 0.07710583,
+          "QQQ": 0.08073639
         },
-        "score": 0.081379805
-      },
-      {
-        "symbol": "MSFT",
-        "name": "MICROSOFT CORP",
-        "classes": [
-          "MSFT"
-        ],
-        "weights": {
-          "SPY": 0.05200021,
-          "QQQ": 0.05508453
-        },
-        "score": 0.05354237
+        "score": 0.07892111
       },
       {
         "symbol": "NVDA",
@@ -73,10 +61,22 @@
           "NVDA"
         ],
         "weights": {
-          "SPY": 0.04947947,
-          "QQQ": 0.05229616
+          "SPY": 0.053590099999999995,
+          "QQQ": 0.0559757
         },
-        "score": 0.050887815
+        "score": 0.054782899999999995
+      },
+      {
+        "symbol": "MSFT",
+        "name": "MICROSOFT CORP",
+        "classes": [
+          "MSFT"
+        ],
+        "weights": {
+          "SPY": 0.05241485,
+          "QQQ": 0.054883379999999996
+        },
+        "score": 0.053649115
       },
       {
         "symbol": "GOOGL",
@@ -86,10 +86,10 @@
           "GOOGL"
         ],
         "weights": {
-          "SPY": 0.04654213,
-          "QQQ": 0.05285376
+          "SPY": 0.04743855,
+          "QQQ": 0.053247680000000006
         },
-        "score": 0.049697945
+        "score": 0.05034311500000001
       },
       {
         "symbol": "AMZN",
@@ -98,10 +98,22 @@
           "AMZN"
         ],
         "weights": {
-          "SPY": 0.040739590000000006,
-          "QQQ": 0.047424970000000004
+          "SPY": 0.04092525,
+          "QQQ": 0.0470916
         },
-        "score": 0.04408228
+        "score": 0.044008425000000004
+      },
+      {
+        "symbol": "AVGO",
+        "name": "BROADCOM INC",
+        "classes": [
+          "AVGO"
+        ],
+        "weights": {
+          "SPY": 0.02975272,
+          "QQQ": 0.031148850000000002
+        },
+        "score": 0.030450785
       },
       {
         "symbol": "META",
@@ -110,10 +122,10 @@
           "META"
         ],
         "weights": {
-          "SPY": 0.0247883,
-          "QQQ": 0.03543852
+          "SPY": 0.0249415,
+          "QQQ": 0.0352452
         },
-        "score": 0.03011341
+        "score": 0.030093349999999998
       },
       {
         "symbol": "TSLA",
@@ -122,44 +134,44 @@
           "TSLA"
         ],
         "weights": {
-          "SPY": 0.01699519,
-          "QQQ": 0.03355032
+          "SPY": 0.01703608,
+          "QQQ": 0.0332432
         },
-        "score": 0.025272755
+        "score": 0.025139639999999998
       }
     ],
-    "checked": "2026-12-17T18:08:42.366876+00:00"
+    "checked": "2026-12-18T17:56:21.858436+00:00"
   },
   "monitor": {
-    "day": "2026-11-30",
+    "day": "2026-12-18",
     "intraday": true,
-    "heat": 39.4,
-    "as_of": "2026-11-30T16:09:47.232016+00:00",
+    "heat": 45.0,
+    "as_of": "2026-12-18T16:01:17.934798+00:00",
     "components": {
       "sp500_ma200": {
-        "date": "2026-11-30",
-        "score": 48.1,
-        "value": -0.39
+        "date": "2026-12-18",
+        "score": 43.3,
+        "value": -1.34
       },
       "sp500_ma50": {
-        "date": "2026-11-30",
-        "score": 15.6,
-        "value": -3.44
+        "date": "2026-12-18",
+        "score": 28.7,
+        "value": -2.13
       },
       "universe_above_ma200": {
-        "count": 154,
-        "score": 37.7,
-        "value": 37.7
+        "count": 171,
+        "score": 36.8,
+        "value": 36.8
       },
       "vix": {
-        "date": "2026-11-30",
-        "score": 56.3,
-        "value": 23.12
+        "date": "2026-12-18",
+        "score": 71.0,
+        "value": 18.69
       }
     },
-    "url": "https://github.com/Usubillaga/InvestorAce/blob/main/history/_builds/20261130T160956661711-76b373b722a14c7e872e24130b097872/observation.json"
+    "url": "https://github.com/Usubillaga/InvestorAce/blob/main/history/_builds/20261218T160134331609-5e504640162d440881e3fc537b6caec9/observation.json"
   },
   "warnings": [],
   "missed_checks": [],
-  "preview_day": "2026-12-17"
+  "preview_day": "2026-12-18"
 }
