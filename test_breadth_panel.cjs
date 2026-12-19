@@ -87,3 +87,6 @@ test('native Market route hydrates only from the fixed same-origin script once a
   assert.equal(mounts.at(-1),main);
   assert.deepEqual(calls,['focus']);
 });
+
+// Keep the Market-view macro contract in the existing CI panel test entry point.
+require('./test_macro_pressure_panel.cjs');
