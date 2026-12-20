@@ -6,6 +6,11 @@ on:
     paths: ['index_paper.py', 'test_index_paper.py', '.github/workflows/index-paper.yml']
   schedule:
     - cron: '25 22 * * 1-5'
+    # The source can publish the closing bar hours late (16-18 Dec 2026). A run without it skips and changes
+    # nothing; these retries come before the next open, so the next session's signals are still dated in time.
+    - cron: '25 1 * * 2-6'
+    - cron: '25 4 * * 2-6'
+    - cron: '25 10 * * 2-6'
 permissions:
   contents: write
 concurrency:

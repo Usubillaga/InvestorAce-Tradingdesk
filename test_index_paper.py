@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime, timezone
-from index_paper import CAL, FUNDS, advance, settle, signal
+from index_paper import CAL, FUNDS, NotPublished, advance, settle, signal
 
 
 class IndexPaper(unittest.TestCase):
@@ -31,3 +31,19 @@ class IndexPaper(unittest.TestCase):
         self.assertEqual([x['session'] for x in state['trades']], ['2026-11-27']*5)
         self.assertFalse(run(30,23))
         self.assertEqual(state['target'],'2026-12-01')
+
+    def test_late_closing_bar_skips_without_changes_and_a_retry_records_it(self):
+        days = CAL.sessions_in_range('2026-10-15','2026-11-30')
+        quotes = {s:{str(d.date()):(p,p+1,p-1,p) for p,d in enumerate(days,100)} for s in FUNDS}
+        state = dict(equity=10000,signals=[],trades=[])
+        self.assertTrue(advance(state,quotes,datetime(2026,11,24,23,tzinfo=timezone.utc)))
+        before = repr(state)
+        bar = quotes['DAX'].pop('2026-11-25')
+        with self.assertRaises(NotPublished):
+            advance(state,quotes,datetime(2026,11,26,1,25,tzinfo=timezone.utc))
+        self.assertEqual(repr(state), before)                       # nothing settled, nothing signalled
+        quotes['DAX']['2026-11-25'] = bar
+        self.assertTrue(advance(state,quotes,datetime(2026,11,26,10,25,tzinfo=timezone.utc)))
+        self.assertEqual(state['as_of'],'2026-11-25')
+        self.assertEqual(len(state['signals']),5)                    # the retry is still before the next open
+
