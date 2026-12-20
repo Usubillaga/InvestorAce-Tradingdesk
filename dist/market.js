@@ -127,7 +127,58 @@ function mountMarketCreditRegime(root) {
   script.addEventListener('load', () => mountMarketCreditRegime(document.querySelector('#main')), {once:true});
   document.head.append(script);
 }
-function marketPanel({creditRegime=false}={}) {
+const macroPressureUrl='https://raw.githubusercontent.com/Usubillaga/InvestorAce/macro-pressure-data/latest.json';
+const macroPressureLabels={monitoring:'Beobachtung',pressure:'Druck bestätigt',relief:'Entlastung bestätigt'};
+let macroPressureReading=null;
+let macroPressureFetchedAt=-Infinity;
+let macroPressureRequest=null;
+function macroPressureDate(value) {
+  return typeof value==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value))
+    && new Date(value).toISOString().slice(0,10)===value;
+}
+function macroPressureStatus(value, now=Date.now()) {
+  const unknown='Nicht verfügbar · Keine verifizierte aktuelle Lesung.';
+  if(value?.schema!=='macro-pressure-v1' || value.status!=='ok' || !macroPressureDate(value.as_of)
+      || !Object.hasOwn(macroPressureLabels,value.state))return unknown;
+  const time=Date.parse(value.valid_until), observed=Date.parse(value.as_of);
+  if(typeof value.valid_until!=='string' || !Number.isFinite(time)
+      || new Date(time).toISOString().replace('.000Z','Z')!==value.valid_until.replace('.000Z','Z')
+      || observed>now || time<=observed || time-observed>10*86400000)return unknown;
+  const event=value.last_event;
+  if(value.state==='monitoring' ? event!==null
+    : !event || event.kind!==value.state || !macroPressureDate(event.date) || event.date>value.as_of)return unknown;
+  if(now>=time)return `Veraltet · letzter gemeinsamer Datenstand: ${value.as_of}.`;
+  return `${macroPressureLabels[value.state]} · gemeinsamer Datenstand: ${value.as_of}${
+    event ? ` · letzter Wechsel: ${event.date}` : ''}.`;
+}
+async function mountMarketMacroPressure(root) {
+  const node=root?.querySelector('[data-macro-pressure-status]');
+  if(!node)return;
+  node.textContent=macroPressureStatus(macroPressureReading);
+  if(!macroPressureRequest && Date.now()-macroPressureFetchedAt>=300000){
+    macroPressureRequest=(async()=>{
+      try{
+        const res=await fetch(macroPressureUrl,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(6000)});
+        macroPressureReading=res.ok?await res.json():null;
+      }catch{macroPressureReading=null;}
+    })().finally(()=>{
+      macroPressureFetchedAt=Date.now();
+      macroPressureRequest=null;
+    });
+  }
+  if(macroPressureRequest)await macroPressureRequest;
+  if(node.isConnected)node.textContent=macroPressureStatus(macroPressureReading);
+}
+function macroPressurePanel() {
+  return `<article id="macro-pressure" class="panel panel-pad" data-macro-pressure aria-labelledby="macro-pressure-title">
+    <h2 id="macro-pressure-title">Makro-Stressalarm</h2>
+    <p data-macro-pressure-status>Nicht verfügbar · Keine verifizierte aktuelle Lesung.</p>
+    <p>Dollar gegen Euro, reale US-Rendite (10 Jahre) und US-Hochzinsanleihen. Die Daten werden werktäglich von InvestorAce aktualisiert.</p>
+    <p class="fine">Beobachtung, kein Handelssignal. Davon unabhängig bleibt das OFR-Kreditregime bestehen.
+    <a href="https://github.com/Usubillaga/InvestorAce/actions/workflows/macro-pressure.yml">Datenaktualisierung in GitHub</a></p>
+  </article>`;
+}
+function marketPanel({creditRegime=false,macroPressure=false}={}) {
   const moves=data.market?.moves || [];
   const m=moves.find(m=>m.symbol===instrument);
   const stock=data.scorecard.find(r=>r.symbol===instrument)
@@ -145,6 +196,7 @@ function marketPanel({creditRegime=false}={}) {
   <div class="controls">${button('Sitzung','plot-mode','small','data-key="session"')} ${button('Archiv','plot-mode','small','data-key="archive"')}</div>
   ${marketPlot(points)}<div class="fine">${intraday?'5-Minuten-Kurse · Yahoo Finance': 'Archivierte Kurse · InvestorAce'} · Kursstand ${q?quoteTime(q.at):day(m?.date)}</div></article>${breadthBlock()}</div>
   ${rspBreadthPanel(sessionData?.breadth)}
+  ${macroPressure?macroPressurePanel():''}
   ${creditRegime?`<article id="credit-regime" class="panel panel-pad" data-credit-regime data-lang="de" aria-label="Kreditregime">
     <h2>Kreditregime</h2>
     <p>Nicht verfügbar, solange keine geprüfte OFR-Lesung geladen ist. Kein Handelssignal.</p>
@@ -356,6 +408,7 @@ async function refreshSession() {
   }
   await archivePositions;
   await refreshShortPositions();
+  if(state.page==='market')void mountMarketMacroPressure(document.querySelector('#main'));
   if(data && !dialog.open && ['overview','paper','market','scanner'].includes(state.page) && !document.querySelector('#desk-search')?.value)paint();
 }
 
