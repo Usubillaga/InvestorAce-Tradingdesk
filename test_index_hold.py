@@ -2,7 +2,7 @@ import unittest
 from datetime import datetime, timezone
 
 from index_hold import START, advance, fresh
-from index_paper import CAL, FEE, FUNDS
+from index_paper import CAL, FEE, FUNDS, NotPublished
 
 
 def quotes(price=100.0):
@@ -52,3 +52,12 @@ class IndexHold(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+    def test_late_closing_bar_is_not_published_yet(self):
+        state, q = fresh(), quotes()
+        advance(state, q, datetime(2026, 11, 23, 23, tzinfo=timezone.utc))
+        del q['IWM']['2026-11-24']
+        with self.assertRaises(NotPublished):
+            advance(state, q, datetime(2026, 11, 25, 1, 35, tzinfo=timezone.utc))
+        self.assertEqual(state['as_of'], '2026-11-23')
+

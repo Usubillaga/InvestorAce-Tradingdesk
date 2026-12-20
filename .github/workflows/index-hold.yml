@@ -8,6 +8,10 @@ on:
     paths: ['index_hold.py', 'test_index_hold.py', '.github/workflows/index-hold.yml']
   schedule:
     - cron: '35 22 * * 1-5'
+    # Retries when the closing bar is published late (16-18 Dec 2026); a run without it skips and changes nothing.
+    - cron: '35 1 * * 2-6'
+    - cron: '35 4 * * 2-6'
+    - cron: '35 10 * * 2-6'
 permissions:
   contents: write
 concurrency:

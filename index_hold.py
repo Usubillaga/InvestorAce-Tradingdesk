@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
-from index_paper import FEE, FUNDS, NY, bars, fetch, sessions
+from index_paper import FEE, FUNDS, NY, NotPublished, bars, fetch, sessions
 
 PATH = Path(__file__).parent / "dist/index-hold.json"
 START = "2026-11-23"
@@ -67,7 +67,7 @@ def advance(state, quotes, now, dividends=None, splits=None):
                 state["dividends"].append(dict(key=key, symbol=symbol, ex_date=ex, per_share=amount, paid=paid))
     closes = {s: quotes[s][day][3] for s in FUNDS if day in quotes[s]}
     if len(closes) != len(FUNDS):
-        raise ValueError(f"missing closes for {day}")
+        raise NotPublished(f"missing closes for {day}")
     value = state["cash"] + sum(h["shares"] * closes[s] for s, h in state["holdings"].items())
     for s, h in state["holdings"].items():
         h.update(close=closes[s], value=round(h["shares"] * closes[s], 2))
@@ -84,7 +84,12 @@ def main():
     quotes = {s: bars(raw, s) for s, raw in raw_data.items()}
     dividends = {s: events(raw, "dividends") for s, raw in raw_data.items()}
     splits = {s: events(raw, "splits") for s, raw in raw_data.items()}
-    if advance(state, quotes, datetime.now(timezone.utc), dividends, splits):
+    try:
+        changed = advance(state, quotes, datetime.now(timezone.utc), dividends, splits)
+    except NotPublished as exc:
+        print(f"Skip: {exc}; a later scheduled run retries.")
+        return
+    if changed:
         if not all(math.isfinite(m["value"]) for m in state["marks"]):
             raise ValueError("non-finite account value")
         tmp = PATH.with_suffix(".tmp")

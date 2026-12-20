@@ -17,6 +17,10 @@ PATH = Path(__file__).parent / "dist/index-paper.json"
 FEE = 0.001  # Slippage and commissions together, per side.
 
 
+class NotPublished(ValueError):
+    """The data source has no valid bar for the session yet; a later scheduled run retries."""
+
+
 def fetch(symbol):
     for host in ("query1", "query2"):
         url = f"https://{host}.finance.yahoo.com/v8/finance/chart/{symbol}?range=2y&interval=1d&events=div%2Csplits"
@@ -85,6 +89,9 @@ def advance(state, quotes, now, splits=None):
     if state.get("as_of", "") >= day:
         return False
     calendar_days = [str(d.date()) for d in CAL.sessions_window(end, -20)]
+    missing = sorted(s for s in FUNDS if day not in quotes[s])
+    if missing:
+        raise NotPublished(f"no bar for {day} yet: {', '.join(missing)}")
     history = {s: [quotes[s][d] for d in calendar_days] for s in FUNDS}
     completed = []
     for order in state["signals"]:
@@ -118,7 +125,12 @@ def main():
     splits = {s: [datetime.fromtimestamp(event["date"], NY).date().isoformat()
                   for event in raw.get("events", {}).get("splits", {}).values()]
               for s, raw in raw_data.items()}
-    if advance(state, quotes, datetime.now(timezone.utc), splits):
+    try:
+        changed = advance(state, quotes, datetime.now(timezone.utc), splits)
+    except NotPublished as exc:
+        print(f"Skip: {exc}; a later scheduled run retries.")
+        return
+    if changed:
         tmp = PATH.with_suffix(".tmp")
         tmp.write_text(json.dumps(state, indent=2, allow_nan=False) + "\n")
         tmp.replace(PATH)
