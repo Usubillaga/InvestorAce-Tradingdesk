@@ -1,61 +1,61 @@
 {
   "model": "index-day-v1",
-  "equity": 9653.24,
+  "equity": 9636.73,
   "signals": [
     {
-      "session": "2026-12-21",
-      "submitted": "2026-12-20T11:51:01.270756+00:00",
+      "session": "2026-12-22",
+      "submitted": "2026-12-22T03:23:39.790635+00:00",
       "symbol": "SPY",
       "index": "S&P 500",
       "side": "LONG",
-      "reference": 727.3900146484375,
-      "stop_distance": 24.257158551897323,
-      "budget": 1447.99,
-      "risk": 48.27
+      "reference": 731.47998046875,
+      "stop_distance": 24.077157156808035,
+      "budget": 1445.51,
+      "risk": 48.18
     },
     {
-      "session": "2026-12-21",
-      "submitted": "2026-12-20T11:51:01.270756+00:00",
+      "session": "2026-12-22",
+      "submitted": "2026-12-22T03:23:39.790635+00:00",
       "symbol": "QQQ",
       "index": "Nasdaq-100",
       "side": "LONG",
-      "reference": 677.9000244140625,
-      "stop_distance": 31.117117745535715,
-      "budget": 1447.99,
-      "risk": 48.27
+      "reference": 677.989990234375,
+      "stop_distance": 30.518545968191965,
+      "budget": 1445.51,
+      "risk": 48.18
     },
     {
-      "session": "2026-12-21",
-      "submitted": "2026-12-20T11:51:01.270756+00:00",
+      "session": "2026-12-22",
+      "submitted": "2026-12-22T03:23:39.790635+00:00",
       "symbol": "DAX",
       "index": "DAX",
-      "side": "SHORT",
-      "reference": 42.047000885009766,
-      "stop_distance": 1.0509992327008928,
-      "budget": 1447.99,
-      "risk": 48.27
+      "side": "LONG",
+      "reference": 42.76499938964844,
+      "stop_distance": 1.1271422249930245,
+      "budget": 1445.51,
+      "risk": 48.18
     },
     {
-      "session": "2026-12-21",
-      "submitted": "2026-12-20T11:51:01.270756+00:00",
+      "session": "2026-12-22",
+      "submitted": "2026-12-22T03:23:39.790635+00:00",
       "symbol": "DIA",
       "index": "Dow Jones Industrial Average",
       "side": "FLAT",
-      "reference": 495.3399963378906,
-      "stop_distance": 14.720001220703125,
-      "budget": 1447.99,
-      "risk": 48.27
+      "reference": 497.3800048828125,
+      "stop_distance": 14.648572649274554,
+      "budget": 1445.51,
+      "risk": 48.18
     },
     {
-      "session": "2026-12-21",
-      "submitted": "2026-12-20T11:51:01.270756+00:00",
+      "session": "2026-12-22",
+      "submitted": "2026-12-22T03:23:39.790635+00:00",
       "symbol": "IWM",
       "index": "Russell 2000",
       "side": "FLAT",
-      "reference": 266.80999755859375,
-      "stop_distance": 9.221424647739955,
-      "budget": 1447.99,
-      "risk": 48.27
+      "reference": 267.5899963378906,
+      "stop_distance": 8.948571341378349,
+      "budget": 1445.51,
+      "risk": 48.18
     }
   ],
   "trades": [
@@ -1084,8 +1084,65 @@
       "notional": 1302.65,
       "costs": 2.63,
       "net": -24.58
+    },
+    {
+      "session": "2026-12-21",
+      "submitted": "2026-12-20T11:51:01.270756+00:00",
+      "symbol": "SPY",
+      "index": "S&P 500",
+      "side": "LONG",
+      "reference": 727.3900146484375,
+      "stop_distance": 24.257158551897323,
+      "budget": 1447.99,
+      "risk": 48.27,
+      "status": "CLOSE",
+      "entry": 731.3400268554688,
+      "stop": 707.0828683035714,
+      "exit": 731.47998046875,
+      "shares": 1,
+      "notional": 731.34,
+      "costs": 1.46,
+      "net": -1.32
+    },
+    {
+      "session": "2026-12-21",
+      "submitted": "2026-12-20T11:51:01.270756+00:00",
+      "symbol": "QQQ",
+      "index": "Nasdaq-100",
+      "side": "LONG",
+      "reference": 677.9000244140625,
+      "stop_distance": 31.117117745535715,
+      "budget": 1447.99,
+      "risk": 48.27,
+      "status": "CLOSE",
+      "entry": 679.9099731445312,
+      "stop": 648.7928553989956,
+      "exit": 677.989990234375,
+      "shares": 1,
+      "notional": 679.91,
+      "costs": 1.36,
+      "net": -3.28
+    },
+    {
+      "session": "2026-12-21",
+      "submitted": "2026-12-20T11:51:01.270756+00:00",
+      "symbol": "DAX",
+      "index": "DAX",
+      "side": "SHORT",
+      "reference": 42.047000885009766,
+      "stop_distance": 1.0509992327008928,
+      "budget": 1447.99,
+      "risk": 48.27,
+      "status": "CLOSE",
+      "entry": 42.5,
+      "stop": 43.550999232700896,
+      "exit": 42.76499938964844,
+      "shares": 34,
+      "notional": 1445.0,
+      "costs": 2.9,
+      "net": -11.91
     }
   ],
-  "as_of": "2026-12-18",
-  "target": "2026-12-21"
+  "as_of": "2026-12-21",
+  "target": "2026-12-22"
 }
