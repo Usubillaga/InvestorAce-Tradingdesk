@@ -4,7 +4,7 @@
   "initial": 10000,
   "cash": 0.0,
   "benchmark_cash": 0.0,
-  "as_of": "2026-12-23",
+  "as_of": "2026-12-24",
   "monitor": {
     "day": "2026-12-23",
     "intraday": false,
@@ -109,7 +109,7 @@
         "symbol": "AAPL",
         "entry_price": 349.0799865722656,
         "entry_units": 9.53937051133111,
-        "value": 3266.5665743266763
+        "value": 3297.4743327439587
       },
       {
         "side": "etf",
@@ -117,7 +117,7 @@
         "symbol": "SPY",
         "entry_price": 722.2899780273438,
         "entry_units": 4.610341319005905,
-        "value": 3386.0190895864125
+        "value": 3412.712864522012
       },
       {
         "side": "leader",
@@ -125,7 +125,7 @@
         "symbol": "AAPL",
         "entry_price": 349.0799865722656,
         "entry_units": 9.53937051133111,
-        "value": 3266.5665743266763
+        "value": 3297.4743327439587
       },
       {
         "side": "etf",
@@ -133,7 +133,7 @@
         "symbol": "QQQ",
         "entry_price": 651.030029296875,
         "entry_units": 5.114976545090859,
-        "value": 3464.169064879179
+        "value": 3482.480768324754
       },
       {
         "side": "leader",
@@ -141,7 +141,7 @@
         "symbol": "GS",
         "entry_price": 823.6199951171875,
         "entry_units": 4.043130751736456,
-        "value": 3297.617813198222
+        "value": 3312.0922903859114
       },
       {
         "side": "etf",
@@ -149,7 +149,7 @@
         "symbol": "DIA",
         "entry_price": 495.79998779296875,
         "entry_units": 6.716424792236664,
-        "value": 3359.9666663975086
+        "value": 3389.25551829576
       }
     ]
   },
@@ -159,9 +159,11 @@
     "2026-12-07",
     "2026-12-15"
   ],
-  "equity": 9830.750961851574,
-  "benchmark": 10210.1548208631,
-  "warnings": [],
+  "equity": 9907.040955873828,
+  "benchmark": 10284.449151142526,
+  "warnings": [
+    "No verified after-close monitor reading available for 2026-12-24"
+  ],
   "intraday_monitor": {
     "day": "2026-12-23",
     "intraday": true,
