@@ -163,32 +163,32 @@
   "benchmark": 10262.71950879901,
   "warnings": [],
   "intraday_monitor": {
-    "day": "2026-12-23",
+    "day": "2026-12-29",
     "intraday": true,
-    "heat": 51.5,
-    "as_of": "2026-12-23T18:33:20.961140+00:00",
+    "heat": 59.4,
+    "as_of": "2026-12-29T16:52:12.558365+00:00",
     "components": {
       "sp500_ma200": {
-        "date": "2026-12-23",
-        "score": 48.0,
-        "value": -0.39
+        "date": "2026-12-29",
+        "score": 49.9,
+        "value": -0.02
       },
       "sp500_ma50": {
-        "date": "2026-12-23",
-        "score": 41.3,
-        "value": -0.87
+        "date": "2026-12-29",
+        "score": 50.5,
+        "value": 0.05
       },
       "universe_above_ma200": {
-        "count": 172,
-        "score": 37.2,
-        "value": 37.2
+        "count": 277,
+        "score": 56.0,
+        "value": 56.0
       },
       "vix": {
-        "date": "2026-12-23",
-        "score": 79.6,
-        "value": 16.12
+        "date": "2026-12-29",
+        "score": 81.0,
+        "value": 15.7
       }
     },
-    "url": "https://github.com/Usubillaga/InvestorAce/blob/main/history/_builds/20261223T183343448648-5c5861062e034ab99a34bf1b4efaceba/observation.json"
+    "url": "https://github.com/Usubillaga/InvestorAce/blob/main/history/_builds/20261229T165232434625-ecb618e0948247e6bc4652d4d61e2991/observation.json"
   }
 }
