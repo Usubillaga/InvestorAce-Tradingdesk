@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "started": "2026-11-24T16:38:54.985046+00:00",
-  "as_of": "2026-12-29",
+  "as_of": "2026-12-30",
   "books": {
     "5": {
       "size": 5,
@@ -171,9 +171,7 @@
     },
     "url": "https://github.com/Usubillaga/InvestorAce/blob/main/history/_builds/20261229T165232434625-ecb618e0948247e6bc4652d4d61e2991/observation.json"
   },
-  "warnings": [
-    "NO_NEW_READING"
-  ],
+  "warnings": [],
   "missed_checks": [],
   "preview_day": "2026-12-30"
 }
