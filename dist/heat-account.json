@@ -6,33 +6,33 @@
   "benchmark_cash": 0.0,
   "as_of": "2026-12-31",
   "monitor": {
-    "day": "2026-12-30",
+    "day": "2026-12-31",
     "intraday": false,
-    "heat": 55.1,
-    "as_of": "2026-12-31T00:10:06.346450+00:00",
+    "heat": 51.1,
+    "as_of": "2027-01-01T04:41:19.493459+00:00",
     "components": {
       "sp500_ma200": {
-        "date": "2026-12-30",
-        "score": 45.2,
-        "value": -0.95
+        "date": "2026-12-31",
+        "score": 40.6,
+        "value": -1.88
       },
       "sp500_ma50": {
-        "date": "2026-12-30",
-        "score": 42.5,
-        "value": -0.75
+        "date": "2026-12-31",
+        "score": 34.8,
+        "value": -1.52
       },
       "universe_above_ma200": {
-        "count": 304,
-        "score": 55.6,
-        "value": 55.6
+        "count": 306,
+        "score": 54.6,
+        "value": 54.6
       },
       "vix": {
-        "date": "2026-12-30",
-        "score": 77.3,
-        "value": 16.82
+        "date": "2026-12-31",
+        "score": 74.4,
+        "value": 17.69
       }
     },
-    "url": "https://github.com/Usubillaga/InvestorAce/blob/main/history/_builds/20261231T001029866252-807a4073da4945c6a65122cff8ba23d0/observation.json"
+    "url": "https://github.com/Usubillaga/InvestorAce/blob/main/history/_builds/20270101T044138757441-fb6014b465554d26a6a1121c3d45386c/observation.json"
   },
   "leaders": [
     {
@@ -162,9 +162,7 @@
   ],
   "equity": 9658.287603706769,
   "benchmark": 10044.206585634993,
-  "warnings": [
-    "No verified after-close monitor reading available for 2026-12-31"
-  ],
+  "warnings": [],
   "intraday_monitor": {
     "day": "2026-12-31",
     "intraday": true,
